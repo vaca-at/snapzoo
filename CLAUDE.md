@@ -83,6 +83,14 @@
 - 집 · 우물은 통과 못 함(SOLIDS · pushOut). 스크린샷 = 메뉴 단추, 앨범에서 '동물 사진 · 스크린샷' 나눠 봄(kind: 'screen'). 초원 삐~ 풀벌레 소리는 뺐고 밀림 · 밤에만 작게.
 - 도감: 기본은 내가 찍은 사진 칸, '실제 사진 보기' 체크 = 진짜 동물 사진(못 만난 동물은 흐리게).
 
+
+### ❄ 시즌 2 · 우리나라 겨울 땅 (2026-11-28 첫 판, 커밋 1f33d05 · 아직 안 올림)
+- snapzoo.site 첫 화면 = 늘 시즌 2. 왼쪽 위 시즌 단추(#seasonBtn)로 시즌 1(?s=1). index.html 이 SZ_SEASON · SZ_KIND 를 정하고 world2/winter.js 또는 world/world.js 를 불러요.
+- world2/winter.js = 시즌 1 world.js 를 바탕으로 땅 · 구역 · 이동만 바꾼 것 (시즌 1 고칠 때 공통 기능은 둘 다 손봐야 해요). 땅은 world2/korea.bin (tools/build_korea.py, Natural Earth 10m 해안선 + 백두대간 능선 · 한라산 · 갯벌).
+- 겨울기차 순환선 12역(한옥 역사) · 배 셋(목포→제주, 강화→백령도, 강릉→울릉도). 도감은 장소 6(PLACE in world2/fauna2.js) · 102종, id 는 k_. 화천 얼음낚시(MY.fish), 서천 해 질 녘 가창오리 군무.
+- 친구 방: winter-1~10 (net.js KIND). ⚠️ 서버 배포 전이라 시즌 2에선 아직 친구가 안 보여요: `cd server && npx wrangler@4 deploy` (허락 받고).
+- 확인: `python3 -m http.server` 뒤 `/?relay=http://127.0.0.1:1`, 콘솔 `__world.go('jeju')` · `__world.rideTo(__world.STATIONS[3])`.
+
 ### 🎨 아이콘 · 공유 미리보기 · 로딩 (2026-11-05 결정)
 - 시안 `docs/시안/아이콘미리보기로딩시안.html`(틀 `_brand3d_tpl.html`, 게임과 같은 zoo3d.js 로 찍음)에서 **아이콘 C**(노을 바탕 폴라로이드 속 아기 코끼리), **미리보기 A**(노을 초원 · 사람 없이 · 제목 영어 **Snapzoo**), **로딩 A**(노을 지평선 · **Snapzoo** · 가는 진행선).
 - 실제 파일 `brand/` (icon-512·192·180·64·32, og.jpg, loading-portrait·landscape.jpg). 다시 만들기: 시안 페이지의 `window.__export()` 를 크롬으로 실행해 저장.
