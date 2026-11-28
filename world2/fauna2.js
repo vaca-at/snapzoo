@@ -1,10 +1,10 @@
 // 스냅주 시즌 2 · 우리나라 겨울 식구 (2026-11-28)
 // 아쿠아리움 · 민물고기 전시관 · 생태체험관에서 만나는 우리 동물을 시즌 1과 같은 틀(world/fauna.js)로 빚어요.
 // 사람을 해치는 동물(반달가슴곰 · 멧돼지 · 독사 · 해파리 · 상어)은 넣지 않아요. 도감 id 는 모두 k_ 로 시작해 시즌 1과 섞이지 않아요.
-import { SPECIES } from '../world/zoo3d.js?v=20261128b';
-import { Q, critter, bird, turtle, frog, crab, starfish, octopus, swimBody, fishSchool, horns } from '../world/fauna.js?v=20261128b';
+import { SPECIES } from '../world/zoo3d.js?v=20261128d';
+import { Q, critter, bird, turtle, frog, crab, starfish, octopus, swimBody, fishSchool, horns } from '../world/fauna.js?v=20261128d';
 
-const crane = (c, neck, head, face) => () => bird({ size: 0.52, legL: 0.78, c, wing: '#2a2a2c', tail: 'short', tailC: '#2a2a2c', neckL: 0.55, neckR: 0.07, sNeck: true, neckC: neck, headC: head, headR: 0.18, comb: face, beak: 'cone', beakC: '#7a8a6a', legC: '#3a3a3a', legR: 0.03, peck: true });
+const crane = (c, neck, head, face, o = {}) => () => bird({ size: 0.52, legL: 0.78, c, wing: '#2a2a2c', tail: 'short', tailC: '#2a2a2c', neckL: 0.46, neckR: 0.08, sNeck: false, neckC: neck, headC: head, headR: 0.18, comb: face, beak: 'cone', beakC: '#7a8a6a', legC: '#3a3a3a', legR: 0.03, peck: true, ...o });
 const duck = (c, wing, head, beakC = '#3a3a3a', size = 0.3) => () => bird({ size, legL: 0.05, c, wing, beak: 'duck', beakC, neckL: 0.12, neckR: 0.13, neckC: head, headC: head, waddle: true, tail: 'short', legR: 0.04, bl: 1.35, bh: 0.8, bw: 1.05, legC: '#e8a03a' });
 
 Object.assign(SPECIES, {
@@ -13,7 +13,7 @@ Object.assign(SPECIES, {
   k_sparrow: () => SPECIES.sparrow(),
   k_mandarin: duck('#e8853a', '#5a4a6a', '#3a6a5a', '#d8382e', 0.27),
   k_mallard: duck('#a8a49a', '#6a6a62', '#1e6a4a', '#e8c83a'),
-  k_jindo: Q('k_jindo', ['#f4efe4', '#fbf8f0', '#e8dccb'], 0.78, 0.52, { neckA: 0.7, neckL: 0.16, headA: 0.35, headL: 0.22, headR: 0.085, earW: 0.05, earL: 0.08, earOut: 0.25, earIn: '#e8c8b8', tailL: 0.3, tailA: 2.4, legR: 0.028, hoof: 0.03, hoofC: '#f4efe4', graze: 0.3 }),
+  k_jindo: Q('k_jindo', ['#f3ead8', '#fbf7ee', '#e2d2b8'], 0.8, 0.54, { bodyH: 0.3, neckA: 0.85, neckL: 0.14, mane: 0.03, headA: 0.3, headL: 0.18, headR: 0.095, earW: 0.055, earL: 0.1, earOut: 0.12, earIn: '#efc8b8', tailL: 0.3, tailR: 0.075, tailA: 3.1, legR: 0.03, hoof: 0.034, hoofC: '#f3ead8', graze: 0.2 }),   // 2026-11-28 다시: 쫑긋 귀 · 말린 꼬리
   // 🏞 한강 · 북한강 (민물)
   k_shiri: () => fishSchool({ cols: ['#e8c84a', '#8a5aa8'], n: 6, fin: '#f2e6a0', stripe: '#6a3a8a' }),
   k_eoreumchi: () => swimBody({ size: 0.34, c: '#b8b8a8', belly: '#ecebe2' }),
@@ -26,7 +26,7 @@ Object.assign(SPECIES, {
   k_heron: () => bird({ size: 0.36, legL: 0.42, c: '#9aa2aa', wing: '#7a828a', neckL: 0.26, neckR: 0.06, sNeck: true, neckC: '#e8eae8', headC: '#f2f2f0', crest: '#2a2a2a', beak: 'cone', beakC: '#e8c83a', legC: '#c8b07a', legR: 0.03, peck: true }),
   // ❄ 철원 두루미 들판
   k_crane: crane('#fbfaf6', '#262628', '#f6f6f2', '#d8382e'),
-  k_whitenaped: crane('#8a929c', '#f2f2ee', '#f2f2ee', '#d84a3a'),
+  k_whitenaped: crane('#7a828c', '#4a5058', '#f6f6f2', '#d84a3a', { neckR: 0.085, face: '#d84a3a', legC: '#e8a8a0' }),   // 2026-11-28: 목 앞 진회색 · 굵고 곧게
   k_vulture: () => bird({ size: 0.72, legL: 0.16, c: '#3a3230', wing: '#2a2422', tail: 'short', tailC: '#2a2422', neckL: 0.16, neckR: 0.08, neckC: '#8a7a70', headC: '#8a7a70', headR: 0.2, beak: 'hook', beakC: '#2a2422', legC: '#b8b0a0', legR: 0.05 }),
   k_whitefronted: () => bird({ size: 0.4, legL: 0.13, c: '#8a7a6a', belly: '#c8b8a4', wing: '#6a5e52', face: '#f6f2ea', neckL: 0.2, neckR: 0.09, beak: 'cone', beakC: '#e8a0a0', legC: '#e8a03a', peck: true, waddle: true }),
   k_beangoose: () => bird({ size: 0.46, legL: 0.15, c: '#6a5e52', belly: '#b8aa98', wing: '#4e443a', neckL: 0.24, neckR: 0.09, neckC: '#4e443a', headC: '#4e443a', beak: 'cone', beakC: '#2a2622', legC: '#e8a03a', peck: true, waddle: true }),
@@ -183,5 +183,16 @@ ROSTER.push(
   ['jeju', 'k_pony', '제주마', 3, 2, 1, 'walk', 1.2], ['jeju', 'k_blackpig', '제주 흑돼지', 2, 2, 1, 'walk', 0.7], ['jeju', 'k_parrotbeak', '돌돔', 2, 2, 1, 'swim', 0.5],
   ['jeju', 'k_hairtail', '갈치 떼', 2, 1, 1.3, 'swim', 0.9], ['jeju', 'k_kentish', '흰물떼새', 2, 3, 1.3, 'shore', 1.0], ['jeju', 'k_hermit', '소라게', 2, 3, 1.4, 'shore', 0.4],
 );
+// 서해 바다 (배 타고 만나요, 2026-11-28 문쌤)
+Object.assign(SPECIES, {
+  k_flatfish: () => swimBody({ size: 0.46, c: '#7a6a52', belly: '#f2eee4' }),
+  k_webfoot: () => octopus({ size: 0.26, c: '#a8785a' }),
+  k_croaker: () => fishSchool({ cols: ['#e8c84a', '#d8b03a'], n: 10, fin: '#f2d86a', stripe: '#c89a2a' }),
+  k_gizzard: () => fishSchool({ cols: ['#8aa0b0', '#b8c8d4'], n: 12, fin: '#d8e2ea', stripe: '#4a6070' }),
+  k_spanish: () => fishSchool({ cols: ['#4a6a8a', '#9ab0c4'], n: 6, fin: '#c8d4e0', stripe: '#2a4a6a' }),
+  k_cuttle: () => octopus({ size: 0.3, c: '#c8a88a' }),
+});
+ROSTER.push(['west', 'k_flatfish', '넙치', 2, 2, 1, 'swim', 0.4], ['west', 'k_webfoot', '주꾸미', 2, 2, 1.3, 'swim', 0.3], ['west', 'k_croaker', '참조기 떼', 3, 1, 1.3, 'swim', 1.0],
+  ['west', 'k_gizzard', '전어 떼', 3, 1, 1.3, 'swim', 1.1], ['west', 'k_spanish', '삼치 떼', 2, 1, 1.6, 'swim', 1.3], ['west', 'k_cuttle', '갑오징어', 2, 2, 1.2, 'swim', 0.4]);
 // 도감 장소 여섯: 구역(자리) → 장소(도감 칸)
 export const PLACE = { seoul: 'hanriver', river: 'hanriver', cheorwon: 'mount', gangwon: 'mount', east: 'eastsea', farisle: 'eastsea', west: 'tidal', south: 'tidal', wetland: 'plain', field: 'plain', jeju: 'jeju' };

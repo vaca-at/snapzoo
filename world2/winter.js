@@ -6,15 +6,17 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { ICON, BADGE_ICON, SYM, lookIcon, hairIcon } from '../world/icons.js?v=20261128b';
-import { addPhoto, listPhotos, removePhoto, getPhoto } from '../world/album.js?v=20261128b';
-import { IslandNet, myName, myLook, setMyName, NAME_A, NAME_B, CAP as NET_CAP } from '../world/net.js?v=20261128b';
-import { IslandSound } from '../world/sound.js?v=20261128b';
-import { ROSTER as ROSTER1 } from '../world/fauna.js?v=20261128b';   // 시즌 1 식구 (도감의 '시즌 1' 칸 · 사진 출처)
-import { ROSTER, PLACE } from './fauna2.js?v=20261128b';
-import { DEX_PHOTOS } from '../world/dexphotos.js?v=20261128b';   // 구역마다 10종 (zoo3d.js 의 SPECIES 에 더해져요)
-import { person as makeWalker, BODIES, START_BODY, CAMERAS, HAIRS, ACCS } from '../world/person.js?v=20261128b';
-import { HATS, LOOKS, plain, SPECIES as ZOO, skyDome, cloudTex, LOOK, acaciaGeos, NOISE } from '../world/zoo3d.js?v=20261128b';
+import { ICON, BADGE_ICON, SYM, lookIcon, hairIcon } from '../world/icons.js?v=20261128d';
+import { addPhoto, listPhotos, removePhoto, getPhoto } from '../world/album.js?v=20261128d';
+import { IslandNet, myName, myLook, setMyName, NAME_A, NAME_B, CAP as NET_CAP } from '../world/net.js?v=20261128d';
+import { IslandSound } from '../world/sound.js?v=20261128d';
+import { ROSTER as ROSTER1 } from '../world/fauna.js?v=20261128d';   // 시즌 1 식구 (도감의 '시즌 1' 칸 · 사진 출처)
+import { ROSTER, PLACE } from './fauna2.js?v=20261128d';
+import { DEX_PHOTOS as DP1 } from '../world/dexphotos.js?v=20261128d';
+import { DEX_PHOTOS2 } from './dexphotos2.js?v=20261128d';   // 시즌 2 도감의 실제 사진 (tools/fetch_dex2.py)
+const DEX_PHOTOS = { ...DP1, ...DEX_PHOTOS2 };   // 구역마다 10종 (zoo3d.js 의 SPECIES 에 더해져요)
+import { person as makeWalker, BODIES, START_BODY, CAMERAS, HAIRS, ACCS } from '../world/person.js?v=20261128d';
+import { HATS, LOOKS, plain, SPECIES as ZOO, skyDome, cloudTex, LOOK, acaciaGeos, NOISE } from '../world/zoo3d.js?v=20261128d';
 const LK = LOOK.soft, SUN_DIR = new THREE.Vector3(0.7, 0.42, -0.58).normalize();   // 해 질 녘보다 조금 높은 해 (그림자가 너무 길지 않게)
 
 const $ = (s) => document.querySelector(s);
@@ -37,7 +39,7 @@ function noise(x, z) {
 const fbm = (x, z) => noise(x, z) * 0.55 + noise(x * 2.1, z * 2.1) * 0.28 + noise(x * 4.3, z * 4.3) * 0.17;
 
 // ───────── 땅: 실제 해안선으로 만든 높이 지도 (world2/korea.bin) ─────────
-const KR = await fetch('world2/korea.bin?v=20261128b').then((r) => r.arrayBuffer());
+const KR = await fetch('world2/korea.bin?v=20261128d').then((r) => r.arrayBuffer());
 const KV = new DataView(KR), NX = KV.getUint16(4, true), NZ = KV.getUint16(6, true), GX0 = KV.getFloat32(8, true), GZ0 = KV.getFloat32(12, true), GST = KV.getFloat32(16, true);
 const KHB = new Uint8Array(KR, 24, NX * NZ), KFL = new Uint8Array(KR, 24 + NX * NZ, NX * NZ), GX1 = GX0 + (NX - 1) * GST, GZ1 = GZ0 + (NZ - 1) * GST;
 const C36 = Math.cos(36 * Math.PI / 180);
@@ -181,6 +183,8 @@ for (const s of STATIONS) {
   s.side = side; s.at = s.track.clone().addScaledVector(side, 7); flatAdd(s.at.x, s.at.z, 7, 13);
   if (s.id !== 'seoul') { s.yc = yardSpot(s.zone, s.track.clone().addScaledVector(side, 21)); flatAdd(s.yc.x, s.yc.z, 9, 14); }
 }
+// ❄ 화천 얼음낚시터 자리: 땅을 평평하게 다져 얼음판과 땅 높이를 맞춰요 (2026-11-28: 얼음 아래로 빠지던 문제)
+const ICE = STATIONS[2].yc.clone().addScaledVector(STATIONS[2].side, 12); flatAdd(ICE.x, ICE.z, 8, 12);
 // 🚢 섬 가는 배: 목포 → 제주, 강화 → 백령도, 강릉 → 울릉도 (뭍 나루 a ↔ 섬 나루 b). 자리만 먼저, 나루 판 · 표지판은 뒤에서
 function islandYard(lon, lat, label, zone) {
   const c = geo(lon, lat); let best = c, bh = -1; for (let r = 0; r < 40; r += 2) for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r, y = height(x, z); if (y > bh && y < 30 && flagAt(x, z) === 1) { bh = y; best = new THREE.Vector3(x, 0, z); } }
@@ -271,7 +275,7 @@ const flowT = new THREE.CanvasTexture(flowC); flowT.wrapS = flowT.wrapT = THREE.
 
 // ───────── 강가 마을 · 케이블카 자리 (나무를 심기 전에 먼저 정해 비워 둬요) ─────────
 VIL.y = height(VIL.x, VIL.z);
-const YARDC = [...STATIONS.map((s) => s.yc).filter(Boolean), ...FERRIES.map((f) => f.to.yc), ...FERRIES.flatMap((f) => [f.landA, f.landB])];   // 마당 · 나루 둘레는 나무 없이
+const YARDC = [ICE, ...STATIONS.map((s) => s.yc).filter(Boolean), ...FERRIES.map((f) => f.to.yc), ...FERRIES.flatMap((f) => [f.landA, f.landB])];   // 마당 · 나루 둘레는 나무 없이
 const clearAt = (x, z) => Math.hypot(x - VIL.x, z - VIL.z) > 30 && railNear(x, z) > 5 && STATIONS.every((s) => Math.hypot(x - s.pos.x, z - s.pos.z) > 24) && YARDC.every((c) => Math.hypot(x - c.x, z - c.z) > 15);
 
 // ───────── 나무 · 바위 (한 번에 많이: InstancedMesh) ─────────
@@ -560,8 +564,9 @@ const inSea = (x, z, zone) => { const y = height(x, z); return y < -1.2 && y > -
 const inVillage = (x, z) => { const r = Math.hypot(x - VIL.x, z - VIL.z); return r < 27 && r > 3.5 && Math.abs(r - 15) > 4.2 && riverNear(x, z).d > 6; };
 const RIVER_Y = { k_shiri: -0.22, k_beodeulchi: -0.2, k_eoreumchi: -0.26, k_kkeokji: -0.28, k_yeolmok: -0.3, k_sancheon: -0.24, k_otter: 0.02 };
 const riverLevel = (x, z) => { const y = height(x, z), rv = riverNear(x, z); if (y < 0.3 || rv.i < 0 || rv.d >= riverW(rv.i) * 0.6) return null; const p = RS[rv.i], wy = Math.max(height(p.x, p.z) + 1.0, 0.25); return y < wy - 0.05 ? wy : null; };
-const inRiver = (x, z) => { const rv = riverNear(x, z); if (rv.i < 30 || rv.i > RS.length - 25 || rv.d > riverW(rv.i) * 0.38) return false; return riverLevel(x, z) !== null && Math.hypot(x - VIL.x, z - VIL.z) > 26; };
-const onBank = (x, z) => { const rv = riverNear(x, z), w = riverW(Math.max(0, rv.i)); return rv.i >= 30 && rv.i < RS.length - 25 && rv.d > w * 0.62 && rv.d < w * 0.62 + 3 && height(x, z) > 1 && riverLevel(x, z) === null && Math.hypot(x - VIL.x, z - VIL.z) > 26; };
+const lowRiver = (i) => height(RS[i].x, RS[i].z) < 16;   // 산골짜기 강(화천 위쪽)은 빼요 (2026-11-28: 쉬리 · 수달이 산 모래 위에 보였어요)
+const inRiver = (x, z) => { const rv = riverNear(x, z); if (rv.i < 30 || rv.i > RS.length - 25 || rv.d > riverW(rv.i) * 0.38 || !lowRiver(rv.i)) return false; return riverLevel(x, z) !== null && Math.hypot(x - VIL.x, z - VIL.z) > 26; };
+const onBank = (x, z) => { const rv = riverNear(x, z), w = riverW(Math.max(0, rv.i)); return rv.i >= 30 && rv.i < RS.length - 25 && lowRiver(rv.i) && rv.d > w * 0.62 && rv.d < w * 0.62 + 3 && height(x, z) > 1 && riverLevel(x, z) === null && Math.hypot(x - VIL.x, z - VIL.z) > 26; };
 const riverY = (a) => (riverLevel(a.pos.x, a.pos.z) ?? height(a.pos.x, a.pos.z)) + (RIVER_Y[a.id] ?? -0.2);
 function okFor(a, x, z) {
   if (a.zone === 'river') return (a.move === 'swim' ? inRiver(x, z) : onBank(x, z)) && Math.hypot(x - a.home.x, z - a.home.z) < 26;
@@ -737,7 +742,7 @@ $('#drawer').addEventListener('click', (e) => { if (e.target.closest('button') &
 // 📘 매뉴얼
 function closeManual() { $('#manual').classList.remove('on'); $('#manual').setAttribute('aria-hidden', 'true'); }
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-$('#credits').innerHTML = ROSTER1.filter(([, id]) => DEX_PHOTOS[id]).map(([, id, name]) => { const c = DEX_PHOTOS[id]; return `<p>${name} — ${esc(c.by)} · ${esc(c.license)} · <a href="${esc(c.link)}" target="_blank" rel="noopener">원본</a></p>`; }).join('');
+$('#credits').innerHTML = [...ROSTER, ...ROSTER1].filter(([, id]) => DEX_PHOTOS[id]).map(([, id, name]) => { const c = DEX_PHOTOS[id]; return `<p>${name} — ${esc(c.by)} · ${esc(c.license)} · <a href="${esc(c.link)}" target="_blank" rel="noopener">원본</a></p>`; }).join('');
 $('#helpBtn').onclick = () => { closePanels(); $('#manual').classList.add('on'); $('#manual').setAttribute('aria-hidden', 'false'); $('#manualX').focus(); };
 $('#manualX').onclick = closeManual;
 addEventListener('keydown', (e) => { if (e.key === 'Escape') closeManual(); });
@@ -782,13 +787,14 @@ function herdOf(zone) {
   for (let i = 0; i < 24; i++) { const ang = i * 0.9, r = 8 + (i % 3) * 1.5, x = a.home.x + Math.sin(ang) * r, z = a.home.z + Math.cos(ang) * r; if (zoneAt(x, z) === zone && riverNear(x, z).d > 8) return new THREE.Vector3(x, 0, z); }
   return a.home.clone();
 }
-// 서울로: 섬에서는 배로 나루까지, 뭍에서는 겨울기차로 서울역까지
-$('#home').onclick = () => { const f = FERRIES.find((x) => Math.hypot(x.b.x - me.pos.x, x.b.z - me.pos.z) < 140); if (f) rideFerry(f, -1); else if (curZone !== 'seoul') rideTo(STATIONS[0]); };
+// 섬에 있으면 '육지로'(배로 그 섬 뱃길의 뭍 나루까지), 뭍에서는 '서울로'(겨울기차로 서울역까지) (2026-11-28 문쌤: 제주에서 '서울로'를 누르면 순천 쪽에 내려 헷갈림)
+const islandHere = () => (me.inHome ? null : FERRIES.find((f) => Math.hypot(f.to.c.x - me.pos.x, f.to.c.z - me.pos.z) < 90 || Math.hypot(f.landB.x - me.pos.x, f.landB.z - me.pos.z) < 40));
+$('#home').onclick = () => { const f = islandHere(); if (f) rideFerry(f, -1); else if (curZone !== 'seoul') rideTo(STATIONS[0]); };
 $('#goHome').onclick = () => enterHome();
 for (const q of ['#goSav', '#goDes', '#goJun']) $(q).hidden = true;
-$('#home small').textContent = '서울로'; $('#cable small').textContent = '겨울기차'; $('#ferry small').textContent = '배 타기';
+$('#home small').textContent = '서울역으로'; $('#cable small').textContent = '겨울기차'; $('#ferry small').textContent = '배 타기';
 $('#ferry').onclick = () => { const f = nearPier(); if (f) rideFerry(f.f, f.dir); else openTrainPick(); };
-function updMoves(z) { $('#home').hidden = z === 'seoul'; for (const q of ['#goSav', '#goDes', '#goJun']) $(q).hidden = true; $('#ferry').hidden = !nearPier(); }
+function updMoves(z) { const isl = islandHere(); updMoves.isl = !!isl; $('#home small').textContent = isl ? '육지로' : '서울역으로'; $('#home').setAttribute('aria-label', isl ? `배 타고 육지로 (${isl.from.name} 나루)` : '겨울기차 타고 서울역으로'); $('#home').hidden = z === 'seoul' && !isl; for (const q of ['#goSav', '#goDes', '#goJun']) $(q).hidden = true; $('#ferry').hidden = !nearPier(); }
 
 
 // 🪙 이모지는 기기마다 그림이 달라서(아이폰은 물개처럼 보여요) 화면에 나올 때 우리 금화 그림으로 바꿔요. 글에는 🪙 그대로 쓰면 돼요
@@ -1363,6 +1369,7 @@ let sitting = null, ctxKind = '', ctxA = null;
 function nearAnimal() { let best = null, bd = 8; for (const a of animals) { if (!a.g.visible || a.move === 'swim' || a.move === 'fly') continue; const d = Math.hypot(a.pos.x - me.pos.x, a.pos.z - me.pos.z); if (d < bd) { bd = d; best = a; } } return best; }
 function nearSeat() { return SEATS.find((s) => Math.hypot(s.pos.x - me.pos.x, s.pos.z - me.pos.z) < 2.4); }
 function updCtx() {
+  if (!!islandHere() !== updMoves.isl) updMoves(curZone);   // 섬에 내리거나 떠나면 '육지로 · 서울로' 바꿔요
   if (mode === 'photo' || me.riding) { $('#ctx').hidden = true; return; }
   let kind = '', label = '';
   const st = !me.inHome && nearStation(9), hs = me.inHome && Object.keys(HS).find((k) => Math.hypot(ROOM.x + HS[k].x - me.pos.x, ROOM.z + HS[k].z - me.pos.z) < 1.7);
@@ -1438,7 +1445,7 @@ if (Math.hypot(me.pos.x - YARD.village.pos.x, me.pos.z - YARD.village.pos.z) < 1
 // 첫 화면 카메라: 예전엔 마을 한가운데(우물 지붕 안)에서 나를 봐서 뿌옇게 가렸어요. 이제 모닥불 건너편 비스듬히 위에서 나와 모닥불을 함께 봐요
 if (intro && !new URLSearchParams(location.search).get('at')) { const o = YARD.village.out; intro.to = new THREE.Vector3(me.pos.x + o.x * 5.5 - o.z * 1.2, me.pos.y + 3.4, me.pos.z + o.z * 5.5 + o.x * 1.2); }   // 내 뒤 비스듬히 위에서 나 · 모닥불 · 마을을 함께 봐요
 // 케이블카 · 배에서 내리면 그곳 시작 마당의 모닥불 앞으로 (카메라도 같이 옮겨요)
-function landAt(p) { const old = me.pos.clone(); me.pos.set(p.x, height(p.x, p.z), p.z); V.copy(me.pos).sub(old); camera.position.add(V); controls.target.add(V); me.target = null; me.face = Math.atan2(3, -3); }   // 모닥불 쪽을 봐요
+function landAt(p) { setTimeout(() => updMoves(curZone), 0); const old = me.pos.clone(); me.pos.set(p.x, height(p.x, p.z), p.z); V.copy(me.pos).sub(old); camera.position.add(V); controls.target.add(V); me.target = null; me.face = Math.atan2(3, -3); }   // 모닥불 쪽을 봐요
 const nearPier = () => { for (const f of FERRIES) { if (Math.hypot(f.landA.x - me.pos.x, f.landA.z - me.pos.z) < 8) return { f, dir: 1 }; if (Math.hypot(f.landB.x - me.pos.x, f.landB.z - me.pos.z) < 8) return { f, dir: -1 }; } return null; };
 function rideFerry(f, dir) {
   if (me.riding || me.inHome || !f) return; exitPhoto(); standUp();
@@ -2047,10 +2054,18 @@ function updateFriends(dt) {
 }
 
 // ───────── ❄ 겨울 놀이 1 · 화천 얼음낚시: 꽁꽁 언 못 가에서 '얼음낚시 하기' → 5초 기다리면 산천어 · 빙어 · 열목어 (잡은 물고기는 보고 놓아줘요) ─────────
-const ICE = (() => { const s = STATIONS[2], c = s.yc.clone().addScaledVector(s.side, 11); c.y = height(c.x, c.z); return c; })();
-{ const g = new THREE.Group(); g.position.set(ICE.x, ICE.y + 0.05, ICE.z); scene.add(g);
-  const ice = new THREE.Mesh(new THREE.CircleGeometry(6, 40), new THREE.MeshStandardMaterial({ color: '#cfe6f2', roughness: 0.15, metalness: 0.1 })); ice.rotation.x = -Math.PI / 2; ice.receiveShadow = true; g.add(ice);
-  for (let i = 0; i < 5; i++) { const a = i * 1.26, h = new THREE.Mesh(new THREE.CircleGeometry(0.32, 18), new THREE.MeshBasicMaterial({ color: '#1e3a4a' })); h.rotation.x = -Math.PI / 2; h.position.set(Math.sin(a) * 3.2, 0.02, Math.cos(a) * 3.2); g.add(h); }
+ICE.y = height(ICE.x, ICE.z);
+const STOOLS = [];   // 얼음 구멍마다 접이식 낚시 의자
+{ const g = new THREE.Group(); g.position.set(ICE.x, ICE.y + 0.03, ICE.z); scene.add(g);
+  const ice = new THREE.Mesh(new THREE.CircleGeometry(6.4, 40), new THREE.MeshStandardMaterial({ color: '#cfe6f2', roughness: 0.15, metalness: 0.1 })); ice.rotation.x = -Math.PI / 2; ice.receiveShadow = true; g.add(ice);
+  const canvasM = toon('#3f6fa8'), legM = toon('#8a8f96');
+  for (let i = 0; i < 5; i++) { const a = i * 1.26, h = new THREE.Mesh(new THREE.CircleGeometry(0.32, 18), new THREE.MeshBasicMaterial({ color: '#1e3a4a' })); h.rotation.x = -Math.PI / 2; h.position.set(Math.sin(a) * 3.2, 0.02, Math.cos(a) * 3.2); g.add(h);
+    // 구멍 바깥쪽 0.8 m 에 낚시 의자 (구멍을 바라봐요)
+    const st = new THREE.Group(), sx = Math.sin(a) * 4.0, sz = Math.cos(a) * 4.0; st.position.set(sx, 0, sz); st.rotation.y = a + Math.PI; g.add(st);
+    const seat = new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.06, 0.4, 2, 0.02), canvasM); seat.position.y = 0.4; st.add(seat);
+    for (const [lx, lz] of [[-0.19, -0.16], [0.19, -0.16], [-0.19, 0.16], [0.19, 0.16]]) { const l = new THREE.Mesh(cyl(0.015, 0.015, 0.42, 6), legM); l.position.set(lx, 0.2, lz); l.rotation.x = lz > 0 ? 0.25 : -0.25; st.add(l); }
+    st.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    STOOLS.push({ pos: new THREE.Vector3(ICE.x + sx, ICE.y, ICE.z + sz), face: a + Math.PI }); }
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 112; const tex = new THREE.CanvasTexture(cv), sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false })); sp.scale.set(4.4, 1, 1); sp.position.set(0, 3.4, 0); g.add(sp);
   document.fonts.load('40px OngleipUnz').catch(() => {}).then(() => { const x = cv.getContext('2d'); x.fillStyle = 'rgba(40,90,130,.95)'; x.beginPath(); x.roundRect(6, 8, 500, 96, 28); x.fill(); x.fillStyle = '#fff6e6'; x.font = '54px OngleipUnz, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('얼음낚시터', 256, 58); tex.needsUpdate = true; }); }
 const FISH = [['산천어', 62], ['빙어', 30], ['열목어', 8]];
@@ -2059,12 +2074,12 @@ let iceRun = null;
 const rod = new THREE.Group(); { const r = new THREE.Mesh(cyl(0.015, 0.02, 0.9, 6), toon('#5a3a22')); r.rotation.x = -0.9; r.position.set(0, 0.2, 0.3); rod.add(r); const l = new THREE.Mesh(cyl(0.004, 0.004, 0.6, 4), toon('#f2f2f2')); l.position.set(0, -0.05, 0.62); rod.add(l); } rod.visible = false; scene.add(rod);
 function startIce() {
   if (iceRun || me.riding) return; exitPhoto(); me.target = null;
-  const a = Math.floor(Math.random() * 5) * 1.26, hx = ICE.x + Math.sin(a) * 3.2, hz = ICE.z + Math.cos(a) * 3.2;
-  me.pos.set(hx - Math.sin(a) * 0.7, ICE.y, hz - Math.cos(a) * 0.7); me.face = a; me.st.sit = 1; me.st.seat = 0.25; iceRun = { t: 0, a }; rod.visible = true;
+  const st = STOOLS.reduce((b, x) => (x.pos.distanceTo(me.pos) < b.pos.distanceTo(me.pos) ? x : b), STOOLS[0]);   // 가장 가까운 낚시 의자에 앉아요
+  me.pos.copy(st.pos); me.face = st.face; me.st.sit = 1; me.st.seat = 0.42; iceRun = { t: 0, st }; rod.visible = true;
   toastMsg('얼음낚시를 시작했어요', '찌가 흔들릴 때까지 5초만 기다려요');
 }
 function updIce(dt) {
-  if (!iceRun) return; iceRun.t += dt; rod.position.set(me.pos.x + Math.sin(me.face) * 0.25, me.pos.y + 0.55, me.pos.z + Math.cos(me.face) * 0.25); rod.rotation.y = me.face; rod.rotation.z = iceRun.t > 4.2 ? Math.sin(iceRun.t * 30) * 0.08 : 0;
+  if (!iceRun) return; iceRun.t += dt; me.pos.copy(iceRun.st.pos); me.face = iceRun.st.face; rod.position.set(me.pos.x + Math.sin(me.face) * 0.32, me.pos.y + 0.7, me.pos.z + Math.cos(me.face) * 0.32); rod.rotation.y = me.face; rod.rotation.z = iceRun.t > 4.2 ? Math.sin(iceRun.t * 30) * 0.08 : 0;
   if (keys.size || me.target) { iceRun = null; rod.visible = false; me.st.sit = 0; return; }
   if (iceRun.t < 5) return;
   let r = Math.random() * 100, got = FISH[0][0]; for (const [n, w] of FISH) { if ((r -= w) < 0) { got = n; break; } }
@@ -2338,4 +2353,4 @@ drawMini();
 requestAnimationFrame(frame);
 $('#loading').classList.add('out');
 setTimeout(() => $('#loading').remove(), 900);
-window.__world = { season: 2, seenFrom, wx, SPOTS, SEATS, sitDown, me, animals, height, zoneAt, regionAt, camera, controls, VIL, STATIONS, FERRIES, RAIL, net, friends, dex, SET, snd, enterPhoto, evaluate, rideTo, rideFerry, go: (k) => landAt(YARD[k].pos) };   // 화면 점검용   // 화면 점검용
+window.__world = { season: 2, seenFrom, wx, SPOTS, SEATS, sitDown, me, animals, height, zoneAt, regionAt, camera, controls, VIL, STATIONS, FERRIES, RAIL, net, friends, dex, SET, snd, enterPhoto, evaluate, rideTo, rideFerry, startIce, ICE, go: (k) => landAt(YARD[k].pos) };   // 화면 점검용   // 화면 점검용
