@@ -1,8 +1,8 @@
 // 스냅주 시즌 2 · 우리나라 겨울 식구 (2026-11-28)
 // 아쿠아리움 · 민물고기 전시관 · 생태체험관에서 만나는 우리 동물을 시즌 1과 같은 틀(world/fauna.js)로 빚어요.
 // 사람을 해치는 동물(반달가슴곰 · 멧돼지 · 독사 · 해파리 · 상어)은 넣지 않아요. 도감 id 는 모두 k_ 로 시작해 시즌 1과 섞이지 않아요.
-import { SPECIES } from '../world/zoo3d.js?v=20261128a';
-import { Q, critter, bird, turtle, frog, crab, starfish, octopus, swimBody, fishSchool, horns } from '../world/fauna.js?v=20261128a';
+import { SPECIES } from '../world/zoo3d.js?v=20261128b';
+import { Q, critter, bird, turtle, frog, crab, starfish, octopus, swimBody, fishSchool, horns } from '../world/fauna.js?v=20261128b';
 
 const crane = (c, neck, head, face) => () => bird({ size: 0.52, legL: 0.78, c, wing: '#2a2a2c', tail: 'short', tailC: '#2a2a2c', neckL: 0.55, neckR: 0.07, sNeck: true, neckC: neck, headC: head, headR: 0.18, comb: face, beak: 'cone', beakC: '#7a8a6a', legC: '#3a3a3a', legR: 0.03, peck: true });
 const duck = (c, wing, head, beakC = '#3a3a3a', size = 0.3) => () => bird({ size, legL: 0.05, c, wing, beak: 'duck', beakC, neckL: 0.12, neckR: 0.13, neckC: head, headC: head, waddle: true, tail: 'short', legR: 0.04, bl: 1.35, bh: 0.8, bw: 1.05, legC: '#e8a03a' });

@@ -6,15 +6,15 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { ICON, BADGE_ICON, SYM, lookIcon, hairIcon } from '../world/icons.js?v=20261128a';
-import { addPhoto, listPhotos, removePhoto, getPhoto } from '../world/album.js?v=20261128a';
-import { IslandNet, myName, myLook, setMyName, NAME_A, NAME_B, CAP as NET_CAP } from '../world/net.js?v=20261128a';
-import { IslandSound } from '../world/sound.js?v=20261128a';
-import { ROSTER as ROSTER1 } from '../world/fauna.js?v=20261128a';   // 시즌 1 식구 (도감의 '시즌 1' 칸 · 사진 출처)
-import { ROSTER, PLACE } from './fauna2.js?v=20261128a';
-import { DEX_PHOTOS } from '../world/dexphotos.js?v=20261128a';   // 구역마다 10종 (zoo3d.js 의 SPECIES 에 더해져요)
-import { person as makeWalker, BODIES, START_BODY, CAMERAS, HAIRS, ACCS } from '../world/person.js?v=20261128a';
-import { HATS, LOOKS, plain, SPECIES as ZOO, skyDome, cloudTex, LOOK, acaciaGeos, NOISE } from '../world/zoo3d.js?v=20261128a';
+import { ICON, BADGE_ICON, SYM, lookIcon, hairIcon } from '../world/icons.js?v=20261128b';
+import { addPhoto, listPhotos, removePhoto, getPhoto } from '../world/album.js?v=20261128b';
+import { IslandNet, myName, myLook, setMyName, NAME_A, NAME_B, CAP as NET_CAP } from '../world/net.js?v=20261128b';
+import { IslandSound } from '../world/sound.js?v=20261128b';
+import { ROSTER as ROSTER1 } from '../world/fauna.js?v=20261128b';   // 시즌 1 식구 (도감의 '시즌 1' 칸 · 사진 출처)
+import { ROSTER, PLACE } from './fauna2.js?v=20261128b';
+import { DEX_PHOTOS } from '../world/dexphotos.js?v=20261128b';   // 구역마다 10종 (zoo3d.js 의 SPECIES 에 더해져요)
+import { person as makeWalker, BODIES, START_BODY, CAMERAS, HAIRS, ACCS } from '../world/person.js?v=20261128b';
+import { HATS, LOOKS, plain, SPECIES as ZOO, skyDome, cloudTex, LOOK, acaciaGeos, NOISE } from '../world/zoo3d.js?v=20261128b';
 const LK = LOOK.soft, SUN_DIR = new THREE.Vector3(0.7, 0.42, -0.58).normalize();   // 해 질 녘보다 조금 높은 해 (그림자가 너무 길지 않게)
 
 const $ = (s) => document.querySelector(s);
@@ -37,7 +37,7 @@ function noise(x, z) {
 const fbm = (x, z) => noise(x, z) * 0.55 + noise(x * 2.1, z * 2.1) * 0.28 + noise(x * 4.3, z * 4.3) * 0.17;
 
 // ───────── 땅: 실제 해안선으로 만든 높이 지도 (world2/korea.bin) ─────────
-const KR = await fetch('world2/korea.bin?v=20261128a').then((r) => r.arrayBuffer());
+const KR = await fetch('world2/korea.bin?v=20261128b').then((r) => r.arrayBuffer());
 const KV = new DataView(KR), NX = KV.getUint16(4, true), NZ = KV.getUint16(6, true), GX0 = KV.getFloat32(8, true), GZ0 = KV.getFloat32(12, true), GST = KV.getFloat32(16, true);
 const KHB = new Uint8Array(KR, 24, NX * NZ), KFL = new Uint8Array(KR, 24 + NX * NZ, NX * NZ), GX1 = GX0 + (NX - 1) * GST, GZ1 = GZ0 + (NZ - 1) * GST;
 const C36 = Math.cos(36 * Math.PI / 180);
@@ -228,7 +228,7 @@ for (let i = 0; i < pos.count; i++) {
   else if (isMud(x, z)) tmp.copy(C.mud).lerp(C.mud2, n);
   else if (y < 2.6) tmp.copy(C.sand);
   else if (zn === 'north') tmp.copy(C.north).lerp(C.rock, n * 0.25);
-  else if (zn === 'jeju') tmp.copy(C.jeju).lerp(C.jeju2, n).lerp(C.snow, smooth(30, 44, y));
+  else if (zn === 'jeju') tmp.copy(C.jeju).lerp(C.jeju2, n).lerp(C.snow, smooth(14, 19, y) * 0.8);   // 한라산 꼭대기만 눈
   else if (zn === 'gangwon') tmp.copy(C.snow2).lerp(C.snow, n).lerp(C.rock, smooth(0.55, 0.9, fbm(x * 0.08, z * 0.08) + 0.5) * 0.35);
   else if (zn === 'wetland') tmp.copy(C.reed).lerp(C.field2, n).lerp(C.snow2, snowK * 0.5);
   else tmp.copy(C.field).lerp(C.field2, n).lerp(C.snow2, snowK * (zn === 'cheorwon' ? 0.95 : 0.7));

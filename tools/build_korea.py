@@ -91,7 +91,7 @@ RIDGES = [
   [(128.95, 37.12, 72), (128.5, 36.95, 66), (128.1, 36.75, 52), (127.85, 36.55, 50), (127.75, 36.0, 56), (127.73, 35.33, 76), (127.9, 35.2, 40)],
   [(127.62, 38.22, 28), (127.75, 38.0, 44), (128.0, 37.7, 52), (128.4, 37.45, 50)],
   [(126.9, 35.15, 26), (126.9, 34.9, 24)],
-  [(126.53, 33.36, 58)],                                   # 한라산
+  [(126.53, 33.36, 20)],                                   # 한라산 (2026-11-28 문쌤: 제주는 완만하게)
   [(130.87, 37.5, 34)],                                    # 울릉도 성인봉
 ]
 segs = []
@@ -100,13 +100,14 @@ for r in RIDGES:
     if len(pts) == 1: segs.append((pts[0], pts[0]))
     for a, b in zip(pts, pts[1:]): segs.append((a, b))
 SIG = 36.0
+JX = W(126.53, 33.36)[0]   # 한라산은 넓고 낮게 (방패 모양 화산)
 def ridge(x, z):
     best = 0.0
     for (ax, az, ah), (bx, bz, bh) in segs:
         dx, dz = bx - ax, bz - az; L2 = dx * dx + dz * dz
         u = 0 if L2 == 0 else max(0, min(1, ((x - ax) * dx + (z - az) * dz) / L2))
         px, pz = ax + dx * u, az + dz * u; d = math.hypot(x - px, z - pz)
-        sig = SIG * (0.55 if L2 == 0 and ah < 40 else 1)
+        sig = SIG * (0.55 if L2 == 0 and ah < 30 and abs(ax - JX) > 1 else 0.85 if L2 == 0 else 1)
         if d < sig * 3: best = max(best, (ah + (bh - ah) * u) * math.exp(-(d / sig) ** 2))
     return best
 WEST = lambda lon, lat: lon < 126.95 or (lat < 35.1 and lon < 127.9)   # 서해 · 남서해: 넓은 갯벌, 얕은 바다
@@ -118,7 +119,8 @@ for j in range(NZ):
         lat = 39.3 - (z / S + CZ) / 100; lon = 124.3 + (x / S + CX) / 100 / C36
         n = fbm(x * 0.018, z * 0.018)
         if land[k]:
-            d = dl[k]; h = 1.6 + min(d, 34) * 0.16 + 4.0 * n * min(1, d / 18) + ridge(x, z) * (0.82 + 0.25 * fbm(x * 0.03 + 5, z * 0.03))
+            jeju = lat < 33.7
+            d = dl[k]; h = 1.6 + min(d, 34) * (0.08 if jeju else 0.16) + (1.4 if jeju else 4.0) * n * min(1, d / 18) + ridge(x, z) * (0.82 + 0.25 * fbm(x * 0.03 + 5, z * 0.03))
             if north[k] and not south[k]: h += 6 + 6 * n
             f = 1 if south[k] else 2
         else:
