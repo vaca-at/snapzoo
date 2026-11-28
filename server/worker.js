@@ -6,7 +6,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { NAME_A, NAME_B, LOOKS, BODIES, ANIMALS, CAMERAS, ACTIONS, FACES, SERVER_COUNT, SERVER_CAP } from '../kids/js/data.js';
 
 const GRACE = 30e3;   // 끊긴 분 자리를 남겨 두는 시간 (다른 앱에 잠깐 다녀오기, 화면 끄기)
-const ROOM_RE = new RegExp(`^(station-([1-9]|1[0-9]|20)|island-([1-9]|10))$`);   // island = 어른용 스냅주 섬 (world/)
+const ROOM_RE = new RegExp(`^(station-([1-9]|1[0-9]|20)|island-([1-9]|10)|winter-([1-9]|10))$`);   // island = 어른용 스냅주 섬 (world/) · winter = 시즌 2 겨울 땅 (world2/, 2026-11-28)
 const ISLANDS = 10, ISLAND_CAP = 20;   // 3D 섬: 방 10개 × 20명 (아이용 station 은 SERVER_COUNT × SERVER_CAP 그대로)
 const ORIGINS = ['https://moontr.site', 'https://www.moontr.site', 'https://snapzoo.site', 'https://www.snapzoo.site', 'https://vaca-at.github.io', 'https://jsun.site', 'http://localhost:8765', 'http://127.0.0.1:8765'];
 
@@ -61,9 +61,9 @@ export default {
     }
     // 서버별 인원 (숫자만). ?kind=island 이면 어른용 섬 방
     if (url.pathname === '/counts') {
-      const isl = url.searchParams.get('kind') === 'island';
+      const kind = url.searchParams.get('kind'), isl = kind === 'island' || kind === 'winter';
       const counts = await Promise.all(Array.from({ length: isl ? ISLANDS : SERVER_COUNT }, (_, i) =>
-        env.ROOMS.get(env.ROOMS.idFromName(`${isl ? 'island' : 'station'}-${i + 1}`)).fetch('https://room/count').then((r) => r.json()).then((j) => j.n).catch(() => 0)));
+        env.ROOMS.get(env.ROOMS.idFromName(`${isl ? kind : 'station'}-${i + 1}`)).fetch('https://room/count').then((r) => r.json()).then((j) => j.n).catch(() => 0)));
       return json(req, { counts });
     }
     return json(req, { ok: true, name: 'snapzoo-rooms' });
@@ -171,7 +171,7 @@ export class Room extends DurableObject {
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
-    const capOf = String(url.searchParams.get('room') || '').startsWith('island') ? ISLAND_CAP : SERVER_CAP;
+    const capOf = /^(island|winter)/.test(String(url.searchParams.get('room') || '')) ? ISLAND_CAP : SERVER_CAP;
     if (this.members().length >= capOf) {
       server.send(JSON.stringify({ t: 'full' }));
       server.close(4001, 'full');
@@ -191,7 +191,7 @@ export class Room extends DurableObject {
         try { m.close(4000, 'replaced'); } catch {}
       }
     }
-    const isl = String(url.searchParams.get('room') || '').startsWith('island') ? 1 : 0;
+    const isl = /^(island|winter)/.test(String(url.searchParams.get('room') || '')) ? 1 : 0;
     server.serializeAttachment({ id, k, st, n: 0, w: Date.now(), isl });
     const gone = await this.ctx.storage.list({ prefix: 'gone:' });
     const peers = [...this.members().filter((m) => m.ws !== server).map((m) => m.a), ...gone.values()].map((a) => ({ id: a.id, st: a.st }));

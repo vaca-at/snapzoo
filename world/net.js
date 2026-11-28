@@ -4,6 +4,8 @@
 import { RELAY_URL, NAME_A, NAME_B } from '../kids/js/data.js';
 
 export const ISLANDS = 10, CAP = 20;   // 서버(server/worker.js)의 섬 방 수 · 인원과 같아야 해요
+// 시즌마다 방이 따로예요: 시즌 1 노을 섬 = island-N, 시즌 2 겨울 땅 = winter-N (index.html 이 SZ_KIND 를 정해요)
+const KIND = globalThis.SZ_KIND === 'winter' ? 'winter' : 'island';
 const RELAY = (() => {
   const q = new URLSearchParams(location.search).get('relay');   // 시험용: ?relay=http://localhost:8787
   return (q && /^https?:\/\/[\w.:-]+$/.test(q) ? q : RELAY_URL).replace(/\/$/, '');
@@ -35,7 +37,7 @@ export class IslandNet {
     if (!RELAY) return false;
     let n = 1;
     try {
-      const j = await fetch(`${RELAY}/counts?kind=island`, { signal: AbortSignal.timeout(15000) }).then((r) => r.json());
+      const j = await fetch(`${RELAY}/counts?kind=${KIND}`, { signal: AbortSignal.timeout(15000) }).then((r) => r.json());
       let bc = -1; (j.counts || []).forEach((c, i) => { if (c < CAP && c > bc) { bc = c; n = i + 1; } });
       if (bc < 0 && (j.counts || []).length) { this.full = true; this.h.onStatus?.(); this.h.onFull?.(); return false; }   // 방이 모두 찼어요: 접속만 그만두고 혼자 둘러봐요
       this.full = false;
@@ -43,12 +45,12 @@ export class IslandNet {
     this.tries = 0; this.open(n); return true;
   }
   // 서버(섬 방)마다 지금 인원: [n1 … n10] (못 읽으면 null)
-  async counts() { if (!RELAY) return null; try { return (await fetch(`${RELAY}/counts?kind=island`, { cache: 'no-store', signal: AbortSignal.timeout(8000) }).then((r) => r.json())).counts || null; } catch { return null; } }
+  async counts() { if (!RELAY) return null; try { return (await fetch(`${RELAY}/counts?kind=${KIND}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) }).then((r) => r.json())).counts || null; } catch { return null; } }
   // 내가 고른 서버로 옮겨요 (꽉 찼으면 false)
   async moveTo(n) { const c = await this.counts(); if (c && c[n - 1] >= CAP) return false; this.tries = 0; this.full = false; this.open(n); return true; }
   open(n, attempt = 0) {
     this.close(true); this.room = n;
-    let ws; try { ws = new WebSocket(`${RELAY.replace(/^http/, 'ws')}/ws?room=island-${n}&k=${TAB_KEY}`); } catch { return; }
+    let ws; try { ws = new WebSocket(`${RELAY.replace(/^http/, 'ws')}/ws?room=${KIND}-${n}&k=${TAB_KEY}`); } catch { return; }
     this.ws = ws;
     ws.onmessage = (e) => {
       let m; try { m = JSON.parse(e.data); } catch { return; }

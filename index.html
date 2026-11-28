@@ -363,6 +363,31 @@ body.calm { cursor: none; }
 body.calm .calm-clock { display: block; animation: calmIn 1.2s ease; }
 @keyframes calmIn { from { opacity: 0; } }
 @media (max-width: 600px) { .calm-clock b { font-size: 44px; } }
+
+/* 🗓 시즌 단추 · 고르기 (2026-11-28) · 시즌 2 겨울기차 역 고르기 */
+#seasonBtn { pointer-events: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 4px; padding: 5px 10px 5px 8px; border: 1px solid rgba(255,255,255,.55); border-radius: 12px; background: rgba(255,255,255,.22); color: #fff; font: 17px var(--hand); text-shadow: 0 1px 3px rgba(0,0,0,.5); cursor: pointer; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+#seasonBtn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+#seasonBtn i { font-style: normal; font-size: 12px; opacity: .85; }
+#seasonPick { position: fixed; z-index: 9; left: max(14px, env(safe-area-inset-left)); top: calc(max(12px, env(safe-area-inset-top)) + 46px); width: min(340px, calc(100vw - 28px)); display: grid; gap: 8px; padding: 10px; border-radius: 18px; background: var(--paper); border: 1px solid rgba(255,255,255,.8); box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+#seasonPick[hidden] { display: none; }
+#seasonPick .scard { display: grid; grid-template-columns: 70px 1fr; gap: 10px; align-items: center; text-align: left; padding: 8px; border-radius: 14px; border: 2px solid transparent; background: #fff; font: inherit; color: var(--ink); cursor: pointer; }
+#seasonPick .scard.on { border-color: #b8432f; }
+#seasonPick .th { width: 70px; height: 52px; border-radius: 10px; display: block; }
+#seasonPick .th.s2 { background: linear-gradient(#cfe0ea, #f4f6f8 55%, #c8b48a); }
+#seasonPick .th.s1 { background: linear-gradient(#f3b27a, #e98d6b 45%, #8fb46a); }
+#seasonPick b { display: block; font-size: 20px; } #seasonPick small { font-size: 14px; color: #6a6a5a; }
+#seasonPick p { margin: 2px 4px 0; font-size: 14px; color: #6a6a5a; }
+@media (max-width: 560px) { #seasonBtn { font-size: 15px; padding: 4px 8px; } }
+#trainPick { position: fixed; z-index: 9; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.96); width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 40px); overflow: auto; padding: 16px; border-radius: 20px; background: var(--paper); box-shadow: 0 14px 40px rgba(0,0,0,.3); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+#trainPick.on { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%); }
+#trainPick > b { display: block; font-size: 24px; } #trainPick > small { display: block; color: #6a6a5a; font-size: 15px; margin-bottom: 10px; }
+#trainPick > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+#trainPick > div button { display: grid; gap: 2px; text-align: left; padding: 8px 10px; border-radius: 12px; border: 1px solid #e2dccb; background: #fff; font: inherit; color: var(--ink); cursor: pointer; }
+#trainPick > div button b { font-size: 19px; } #trainPick > div button small { font-size: 13px; color: #7a6a5a; }
+#trainPick > div button:disabled { opacity: .45; cursor: default; }
+#trainPick > div button.ship { background: #eef5fa; border-color: #c8dcea; }
+#trainPick .x { margin-top: 12px; width: 100%; padding: 10px; border-radius: 12px; border: 0; background: #2a3430; color: #fff; font: 18px var(--hand); cursor: pointer; }
+body.s2 { background: #cfdde6; }
 </style>
 </head>
 <body>
@@ -370,7 +395,7 @@ body.calm .calm-clock { display: block; animation: calmIn 1.2s ease; }
 <div id="calm-clock" class="calm-clock" aria-hidden="true"><b id="cc-time"></b><span id="cc-sub"></span></div>
 <canvas id="gl" aria-label="스냅주 높은 산과 강 3D 세계. 누른 곳으로 걸어가요, 끌어서 둘러봐요"></canvas>
 <div id="loading" role="status" aria-label="노을 진 섬으로 들어가는 중"><b>Snapzoo</b><span>노을 진 섬으로 들어가는 중</span><div class="bar"><i></i></div><p>손을 흔들면 가까운 동물이 다가와요</p></div>
-<div id="zone" aria-live="polite"><b id="zoneName">강가 마을</b><small id="zoneSub">강을 따라 올라가면 산꼭대기 눈밭이에요</small><small id="people"></small><small id="tod"></small></div>
+<div id="zone" aria-live="polite"><button type="button" id="seasonBtn" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg><span id="seasonT">시즌 2 · 겨울 땅</span><i>▾</i></button><b id="zoneName">강가 마을</b><small id="zoneSub">강을 따라 올라가면 산꼭대기 눈밭이에요</small><small id="people"></small><small id="tod"></small></div>
 <canvas id="mini" width="264" height="264" aria-label="작은 지도"></canvas>
 <div id="hint">누른 곳으로 걸어가요 · 방향키 · WASD · 끌어서 둘러보기 · 스페이스로 사진</div>
 <!-- 화면 단추: B 유리 아이콘 그림체 · 1번 '카메라가 주인공' 구성 (2026-11-05) -->
@@ -487,6 +512,29 @@ body.calm .calm-clock { display: block; animation: calmIn 1.2s ease; }
 <section id="servers" aria-label="서버 고르기"><header><b>서버 고르기</b><small>서버 10개 · 서버마다 20명까지</small><button type="button" class="x" id="srvX" aria-label="닫기">✕</button></header><p id="srvNow" class="note"></p><div id="srvList"></div><p class="note">같은 서버에 들어온 친구끼리 섬에서 서로 보여요.</p></section>
 <a id="adminFab" href="admin/" aria-label="관리자 화면">관리</a>
 <script src="https://moontr.site/help.js" data-app="snapzoo" defer></script>
-<script type="module" src="world/world.js?v=20261108o"></script>
+<div id="seasonPick" role="dialog" aria-label="시즌 고르기" hidden><button type="button" class="scard" data-s="2"><i class="th s2"></i><span><b>시즌 2 · 겨울 땅</b><small>한반도 · 겨울기차 · 한옥 · 우리 동물</small></span></button><button type="button" class="scard" data-s="1"><i class="th s1"></i><span><b>시즌 1 · 노을 섬</b><small>마을 · 초원 · 사막 · 밀림 · 산꼭대기 · 갈라파고스</small></span></button><p>코인 · 옷 · 집 · 도감은 두 시즌이 하나예요</p></div>
+<script>
+// 🗓 시즌 (2026-11-28): 주소에 ?s=1 이면 시즌 1 노을 섬, 그 밖엔 늘 시즌 2 겨울 땅 (접속하면 새 시즌부터)
+window.SZ_SEASON = new URLSearchParams(location.search).get('s') === '1' ? 1 : 2;
+window.SZ_KIND = window.SZ_SEASON === 2 ? 'winter' : 'island';
+document.body.classList.add('s' + window.SZ_SEASON);
+(() => {
+  const $ = (q) => document.querySelector(q), btn = $('#seasonBtn'), pk = $('#seasonPick'), s2 = window.SZ_SEASON === 2;
+  $('#seasonT').textContent = s2 ? '시즌 2 · 겨울 땅' : '시즌 1 · 노을 섬';
+  pk.querySelector(`[data-s="${window.SZ_SEASON}"]`).classList.add('on');
+  if (s2) { const l = $('#loading'); l.setAttribute('aria-label', '눈 내린 우리 땅으로 들어가는 중'); l.querySelector('span').textContent = '눈 내린 우리 땅으로 들어가는 중'; l.querySelector('p').textContent = '역에서 겨울기차를 타고 한 바퀴 돌아 보세요'; $('#zoneName').textContent = '서울 · 한강'; $('#zoneSub').textContent = '기와지붕에 눈이 소복, 마당엔 까치와 원앙이 놀아요'; }
+  const close = () => { pk.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+  btn.addEventListener('click', (e) => { e.stopPropagation(); pk.hidden = !pk.hidden; btn.setAttribute('aria-expanded', String(!pk.hidden)); });
+  addEventListener('pointerdown', (e) => { if (!e.target.closest('#seasonPick, #seasonBtn')) close(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  pk.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-s]'); if (!c) return; const s = +c.dataset.s; close(); if (s === window.SZ_SEASON) return;
+    const t = $('#travel'); $('#travelT').textContent = s === 2 ? '겨울기차를 타고 겨울 땅으로' : '배를 타고 노을 섬으로'; $('#travelBar').style.width = '0'; t.classList.add('on');
+    requestAnimationFrame(() => { $('#travelBar').style.transition = 'width 1.1s ease-out'; $('#travelBar').style.width = '100%'; });
+    setTimeout(() => { location.href = location.pathname + (s === 1 ? '?s=1' : ''); }, 1150);
+  });
+})();
+</script>
+<script type="module">import(window.SZ_SEASON === 2 ? './world2/winter.js?v=20261128a' : './world/world.js?v=20261128a');</script>
 </body>
 </html>
