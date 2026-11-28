@@ -6,17 +6,17 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { ICON, BADGE_ICON, SYM, lookIcon, hairIcon } from '../world/icons.js?v=20261128d';
-import { addPhoto, listPhotos, removePhoto, getPhoto } from '../world/album.js?v=20261128d';
-import { IslandNet, myName, myLook, setMyName, NAME_A, NAME_B, CAP as NET_CAP } from '../world/net.js?v=20261128d';
-import { IslandSound } from '../world/sound.js?v=20261128d';
-import { ROSTER as ROSTER1 } from '../world/fauna.js?v=20261128d';   // 시즌 1 식구 (도감의 '시즌 1' 칸 · 사진 출처)
-import { ROSTER, PLACE } from './fauna2.js?v=20261128d';
-import { DEX_PHOTOS as DP1 } from '../world/dexphotos.js?v=20261128d';
-import { DEX_PHOTOS2 } from './dexphotos2.js?v=20261128d';   // 시즌 2 도감의 실제 사진 (tools/fetch_dex2.py)
+import { ICON, BADGE_ICON, SYM, lookIcon, hairIcon } from '../world/icons.js?v=20261128e';
+import { addPhoto, listPhotos, removePhoto, getPhoto } from '../world/album.js?v=20261128e';
+import { IslandNet, myName, myLook, setMyName, NAME_A, NAME_B, CAP as NET_CAP } from '../world/net.js?v=20261128e';
+import { IslandSound } from '../world/sound.js?v=20261128e';
+import { ROSTER as ROSTER1 } from '../world/fauna.js?v=20261128e';   // 시즌 1 식구 (도감의 '시즌 1' 칸 · 사진 출처)
+import { ROSTER, PLACE } from './fauna2.js?v=20261128e';
+import { DEX_PHOTOS as DP1 } from '../world/dexphotos.js?v=20261128e';
+import { DEX_PHOTOS2 } from './dexphotos2.js?v=20261128e';   // 시즌 2 도감의 실제 사진 (tools/fetch_dex2.py)
 const DEX_PHOTOS = { ...DP1, ...DEX_PHOTOS2 };   // 구역마다 10종 (zoo3d.js 의 SPECIES 에 더해져요)
-import { person as makeWalker, BODIES, START_BODY, CAMERAS, HAIRS, ACCS } from '../world/person.js?v=20261128d';
-import { HATS, LOOKS, plain, SPECIES as ZOO, skyDome, cloudTex, LOOK, acaciaGeos, NOISE } from '../world/zoo3d.js?v=20261128d';
+import { person as makeWalker, BODIES, START_BODY, CAMERAS, HAIRS, ACCS } from '../world/person.js?v=20261128e';
+import { HATS, LOOKS, plain, SPECIES as ZOO, skyDome, cloudTex, LOOK, acaciaGeos, NOISE } from '../world/zoo3d.js?v=20261128e';
 const LK = LOOK.soft, SUN_DIR = new THREE.Vector3(0.7, 0.42, -0.58).normalize();   // 해 질 녘보다 조금 높은 해 (그림자가 너무 길지 않게)
 
 const $ = (s) => document.querySelector(s);
@@ -39,7 +39,7 @@ function noise(x, z) {
 const fbm = (x, z) => noise(x, z) * 0.55 + noise(x * 2.1, z * 2.1) * 0.28 + noise(x * 4.3, z * 4.3) * 0.17;
 
 // ───────── 땅: 실제 해안선으로 만든 높이 지도 (world2/korea.bin) ─────────
-const KR = await fetch('world2/korea.bin?v=20261128d').then((r) => r.arrayBuffer());
+const KR = await fetch('world2/korea.bin?v=20261128e').then((r) => r.arrayBuffer());
 const KV = new DataView(KR), NX = KV.getUint16(4, true), NZ = KV.getUint16(6, true), GX0 = KV.getFloat32(8, true), GZ0 = KV.getFloat32(12, true), GST = KV.getFloat32(16, true);
 const KHB = new Uint8Array(KR, 24, NX * NZ), KFL = new Uint8Array(KR, 24 + NX * NZ, NX * NZ), GX1 = GX0 + (NX - 1) * GST, GZ1 = GZ0 + (NZ - 1) * GST;
 const C36 = Math.cos(36 * Math.PI / 180);
@@ -159,12 +159,15 @@ const STATIONS = [['seoul', '서울역', null], ['cheorwon', '철원역', [127.3
 });
 // 기찻길: 역 + 사이 길목 (서울은 한옥 마을을 비켜 가요)
 const RAILPTS = [STATIONS[0].pos, new THREE.Vector3(-70, 0, -282), STATIONS[1].pos, STATIONS[2].pos, STATIONS[3].pos, STATIONS[4].pos, geo(129.32, 37.05), STATIONS[5].pos, STATIONS[6].pos, STATIONS[7].pos, STATIONS[8].pos, STATIONS[9].pos, STATIONS[10].pos, STATIONS[11].pos, new THREE.Vector3(-145, 0, -255)];
-for (const s of STATIONS) flatAdd(s.pos.x, s.pos.z, 10, 22);
+for (const s of STATIONS) flatAdd(s.pos.x, s.pos.z, s.id === 'seorak' ? 30 : 10, s.id === 'seorak' ? 60 : 22);   // 설악역은 넓게 평평하게
 const RAIL = new THREE.CatmullRomCurve3(RAILPTS.map((p) => p.clone()), true, 'centripetal');
 const RLEN = RAIL.getLength(), RSN = Math.ceil(RLEN / 1.5), RSP = RAIL.getSpacedPoints(RSN);
 { const raw = RSP.map((p) => Math.max(rawH(p.x, p.z), 1.6) + 0.45); for (let i = 0; i < RSP.length; i++) { let a = 0, n = 0; for (let k = -6; k <= 6; k++) { a += raw[(i + k + RSP.length) % RSP.length]; n++; } RSP[i].y = a / n; } }
 const railY = (u) => { const f = ((u % 1) + 1) % 1 * (RSP.length - 1), i = Math.floor(f); return lerp(RSP[i].y, RSP[Math.min(i + 1, RSP.length - 1)].y, f - i); };
 const RB = new Map(); RSP.forEach((p, i) => { const k = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`; if (!RB.has(k)) RB.set(k, []); RB.get(k).push(i); });
+// 기찻길에서 걸어갈 만한 곳(약 110 m 안)인지: 40 m 칸 표시
+const RFAR = new Set(); for (let i = 0; i < RSP.length; i += 3) { const cx = Math.floor(RSP[i].x / 40), cz = Math.floor(RSP[i].z / 40); for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) if (dx * dx + dz * dz <= 6) RFAR.add(`${cx + dx},${cz + dz}`); }
+const nearTrack = (x, z) => RFAR.has(`${Math.floor(x / 40)},${Math.floor(z / 40)}`);
 function railNear(x, z) { let d = 99; for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) { const L = RB.get(`${Math.floor(x / CELL) + dx},${Math.floor(z / CELL) + dz}`); if (L) for (const i of L) d = Math.min(d, Math.hypot(RSP[i].x - x, RSP[i].z - z)); } return d; }
 // 역마다 기찻길 위치(0~1)와 옆 방향
 for (const s of STATIONS) { let bi = 0, bd = Infinity; RSP.forEach((p, i) => { const d = (p.x - s.pos.x) ** 2 + (p.z - s.pos.z) ** 2; if (d < bd) { bd = d; bi = i; } }); s.u = bi / RSN; const t = RAIL.getTangentAt(s.u); s.n = new THREE.Vector3(-t.z, 0, t.x).normalize(); s.track = RSP[bi].clone(); }
@@ -594,16 +597,19 @@ const animals = [], POOLS = new Map(), tagged = [];
 // 구역마다 '모이는 곳'(물웅덩이 · 풀밭 같은) 너덧 군데. 종마다 무리를 여기 나눠 놓으니 한 곳에 여러 종이 섞여 지내요
 function poolFor(zone, move) {
   const key = zone + (move === 'swim' || move === 'shore' || move === 'bank' ? move : ''); if (POOLS.has(key)) return POOLS.get(key);
-  const n = zone === 'seoul' ? 6 : zone === 'river' ? 10 : move === 'swim' || move === 'shore' ? 10 : 12, pool = [];   // 모이는 곳: 마을 6 · 물 10 · 땅 12
+  const n = zone === 'seoul' ? 6 : zone === 'river' ? 14 : move === 'swim' || move === 'shore' ? 16 : 26, pool = [];   // 모이는 곳: 마을 6 · 강 14 · 물 16 · 땅 26
   // 역에서 내리자마자 만나게: 그 구역 역 둘레에 먼저 한 곳
   if (move !== 'swim' && move !== 'shore' && zone !== 'seoul' && zone !== 'river') for (const s of STATIONS) { if (zoneAt(s.pos.x, s.pos.z) !== zone) continue; const p = spotFor(zone, move, (x, z) => Math.hypot(x - s.pos.x, z - s.pos.z) < 70 && Math.hypot(x - s.pos.x, z - s.pos.z) > 26); if (p) pool.push(p); }
-  for (let i = 0; i < n; i++) { const p = spotFor(zone, move, (x, z) => pool.every((o) => Math.hypot(o.x - x, o.z - z) > (zone === 'seoul' ? 9 : zone === 'river' ? 24 : 32))) || spotFor(zone, move, () => true); if (p) pool.push(p); }
+  // 거의 다(4/5)는 기찻길 · 역에서 걸어갈 만한 곳(110 m 안)에: 역에서 조금만 걸어도 동물이 보이게 (섬은 기찻길이 없어 그대로)
+  const nearRail = zone !== 'jeju' && zone !== 'farisle' && zone !== 'seoul' && zone !== 'river';
+  for (let i = 0; i < n; i++) { const gap = zone === 'seoul' ? 9 : zone === 'river' ? 18 : 26, rl = nearRail && i % 5 !== 4;
+    const p = spotFor(zone, move, (x, z) => (!rl || nearTrack(x, z)) && pool.every((o) => Math.hypot(o.x - x, o.z - z) > gap)) || spotFor(zone, move, (x, z) => pool.every((o) => Math.hypot(o.x - x, o.z - z) > gap * 0.5)); if (p) pool.push(p); }
   POOLS.set(key, pool); return pool;
 }
-// 구역마다 종 수 · 마릿수를 비슷하게: 낮 동물은 종마다 4마리(아주 큰 동물은 2마리), 밤 동물은 예전 그대로
+// 구역마다 종 수 · 마릿수를 비슷하게: 낮 동물은 종마다 7마리(아주 큰 동물은 3마리), 밤 동물은 예전 그대로
 const BIG = new Set(['k_vulture', 'k_porpoise', 'k_furseal', 'k_spottedseal']);
 for (const [zone, id, name, herds0, per0, scale, move, speed, night] of ROSTER) {
-  const per = per0 >= 3 ? 2 : 1, herds = night ? herds0 : Math.ceil((BIG.has(id) ? 2 : 4) / per);   // 작은 무리(1~2마리) 여럿을 구역 곳곳에: 걷다 보면 1~3종씩 만나요
+  const per = per0 >= 3 ? 2 : 1, herds = night ? herds0 : Math.ceil((BIG.has(id) ? 3 : 7) / per);   // 작은 무리(1~2마리) 여럿을 구역 곳곳에: 걷다 보면 1~3종씩 만나요
   if (move === 'jump') continue;
   const pool = poolFor(zone, move), start = Math.floor(rnd() * pool.length);
   for (let h = 0; h < herds; h++) {
@@ -2218,6 +2224,7 @@ function frame() {
   for (const a of animals) {
     const dMe = Math.hypot(a.pos.x - me.pos.x, a.pos.z - me.pos.z);
     a.g.visible = dMe < (LOWQ || AUTO_LOW ? 60 : 120) && (!a.night || tod.night > 0.35);   // 🌙 밤 친구는 해가 지면 나와요
+    if (dMe > 170 && a.move !== 'fly') continue;   // 아주 먼 동물은 쉬어요 (가까이 오면 다시 움직여요)
     if (a.move === 'fly') { a.flyA += dt * a.flySp / a.flyR; a.pos.x = a.home.x + Math.sin(a.flyA) * a.flyR; a.pos.z = a.home.z + Math.cos(a.flyA) * a.flyR; }
     // 걸음: 목표 쪽으로 먼저 몸을 돌리고, 천천히 출발 · 멈춤. 다리는 실제 빠르기에 맞춰요
     let want = 0;

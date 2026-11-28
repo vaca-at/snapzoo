@@ -20,9 +20,9 @@ h1 { position: fixed; left: 18px; top: 10px; margin: 0; font-weight: 400; font-s
 <canvas id="gl"></canvas>
 <script type="module">
 // 시즌 2 식구를 도감 장소별 여섯 줄로 (확인용: ?only=k_jindo,k_whitenaped 처럼 몇 종만 크게도 봐요)
-import { THREE, SPECIES, walker, LOOK } from '../world/zoo3d.js?v=20261128d';
-import '../world/fauna.js?v=20261128d';
-import { ROSTER as ALL, PLACE } from './fauna2.js?v=20261128d';
+import { THREE, SPECIES, walker, LOOK } from '../world/zoo3d.js?v=20261128e';
+import '../world/fauna.js?v=20261128e';
+import { ROSTER as ALL, PLACE } from './fauna2.js?v=20261128e';
 const only = (new URLSearchParams(location.search).get('only') || '').split(',').filter(Boolean);
 const ROSTER = ALL.map((q) => [PLACE[q[0]], ...q.slice(1)]).filter((q) => !only.length || only.includes(q[1]));
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';

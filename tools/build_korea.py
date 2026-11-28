@@ -88,11 +88,11 @@ fbm = lambda x, z: noise(x, z) * 0.55 + noise(x * 2.1, z * 2.1) * 0.28 + noise(x
 # 백두대간: 태백 · 소백 능선 (경도, 위도, 높이)
 RIDGES = [
   [(127.9, 38.75, 60), (128.3, 38.4, 74), (128.47, 38.12, 82), (128.6, 37.8, 76), (128.85, 37.45, 70), (128.95, 37.12, 72), (129.1, 36.7, 58), (129.05, 36.2, 46), (129.15, 35.7, 38)],
-  [(128.95, 37.12, 72), (128.5, 36.95, 66), (128.1, 36.75, 52), (127.85, 36.55, 50), (127.75, 36.0, 56), (127.73, 35.33, 76), (127.9, 35.2, 40)],
+  [(128.95, 37.12, 40), (128.5, 36.95, 30), (128.1, 36.75, 22), (127.85, 36.55, 18), (127.75, 36.0, 22), (127.73, 35.33, 30), (127.9, 35.2, 16)],   # 소백: 낮게 (2026-11-28 문쌤: 백두대간 능선만 높게)
   [(127.62, 38.22, 28), (127.75, 38.0, 44), (128.0, 37.7, 52), (128.4, 37.45, 50)],
-  [(126.9, 35.15, 26), (126.9, 34.9, 24)],
+  [(126.9, 35.15, 8), (126.9, 34.9, 7)],
   [(126.53, 33.36, 20)],                                   # 한라산 (2026-11-28 문쌤: 제주는 완만하게)
-  [(130.87, 37.5, 34)],                                    # 울릉도 성인봉
+  [(130.87, 37.5, 7)],                                     # 울릉도 성인봉 (낮고 완만하게)
 ]
 segs = []
 for r in RIDGES:
@@ -101,6 +101,7 @@ for r in RIDGES:
     for a, b in zip(pts, pts[1:]): segs.append((a, b))
 SIG = 36.0
 JX = W(126.53, 33.36)[0]   # 한라산은 넓고 낮게 (방패 모양 화산)
+SX, SZ = W(128.45, 38.1)   # 설악역 둘레는 능선을 낮춰 평평한 골짜기로
 def ridge(x, z):
     best = 0.0
     for (ax, az, ah), (bx, bz, bh) in segs:
@@ -109,7 +110,8 @@ def ridge(x, z):
         px, pz = ax + dx * u, az + dz * u; d = math.hypot(x - px, z - pz)
         sig = SIG * (0.55 if L2 == 0 and ah < 30 and abs(ax - JX) > 1 else 0.85 if L2 == 0 else 1)
         if d < sig * 3: best = max(best, (ah + (bh - ah) * u) * math.exp(-(d / sig) ** 2))
-    return best
+    k = math.hypot(x - SX, z - SZ); f = 0.12 if k < 45 else 0.12 + 0.88 * min(1, (k - 45) / 70)
+    return best * f
 WEST = lambda lon, lat: lon < 126.95 or (lat < 35.1 and lon < 127.9)   # 서해 · 남서해: 넓은 갯벌, 얕은 바다
 hb = bytearray(NX * NZ); fl = bytearray(NX * NZ)
 for j in range(NZ):
@@ -120,8 +122,8 @@ for j in range(NZ):
         n = fbm(x * 0.018, z * 0.018)
         if land[k]:
             jeju = lat < 33.7
-            d = dl[k]; h = 1.6 + min(d, 34) * (0.08 if jeju else 0.16) + (1.4 if jeju else 4.0) * n * min(1, d / 18) + ridge(x, z) * (0.82 + 0.25 * fbm(x * 0.03 + 5, z * 0.03))
-            if north[k] and not south[k]: h += 6 + 6 * n
+            d = dl[k]; h = 1.6 + min(d, 10) * (0.12 if jeju else 0.2) + (0.8 if jeju else 0.9) * n * min(1, d / 18) + ridge(x, z) * (0.82 + 0.25 * fbm(x * 0.03 + 5, z * 0.03))
+            if north[k] and not south[k]: h += 2 + 2 * n
             f = 1 if south[k] else 2
         else:
             d = ds[k]
