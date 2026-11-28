@@ -88,7 +88,7 @@
 - snapzoo.site 첫 화면 = 늘 시즌 2. 왼쪽 위 시즌 단추(#seasonBtn)로 시즌 1(?s=1). index.html 이 SZ_SEASON · SZ_KIND 를 정하고 world2/winter.js 또는 world/world.js 를 불러요.
 - world2/winter.js = 시즌 1 world.js 를 바탕으로 땅 · 구역 · 이동만 바꾼 것 (시즌 1 고칠 때 공통 기능은 둘 다 손봐야 해요). 땅은 world2/korea.bin (tools/build_korea.py, Natural Earth 10m 해안선 + 백두대간 능선 · 한라산 · 갯벌).
 - 겨울기차 순환선 12역(한옥 역사) · 배 셋(목포→제주, 강화→백령도, 강릉→울릉도). 도감은 장소 6(PLACE in world2/fauna2.js) · 102종, id 는 k_. 화천 얼음낚시(MY.fish), 서천 해 질 녘 가창오리 군무.
-- 친구 방: winter-1~10 (net.js KIND). ⚠️ 서버 배포 전이라 시즌 2에선 아직 친구가 안 보여요: `cd server && npx wrangler@4 deploy` (허락 받고).
+- 친구 방: winter-1~10 (net.js KIND). 서버 배포함 (2026-11-28, wrangler 4.40.0). 이 맥엔 Node 가 ~/.local/node-v22.12.0-darwin-arm64 에만 있어요: `export PATH=~/.local/node-v22.12.0-darwin-arm64/bin:$PATH; cd server && npx wrangler@4.40.0 deploy` (허락 받고).
 - 확인: `python3 -m http.server` 뒤 `/?relay=http://127.0.0.1:1`, 콘솔 `__world.go('jeju')` · `__world.rideTo(__world.STATIONS[3])`.
 
 ### 🎨 아이콘 · 공유 미리보기 · 로딩 (2026-11-05 결정)
