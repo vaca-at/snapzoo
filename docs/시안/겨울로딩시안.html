@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>겨울 로딩 시안</title>
+<!-- 시즌 2 로딩 화면 시안 셋 (2026-11-30). A 한옥 마을 눈 노을 · B 겨울기차 진행선 · C 철원 두루미 새벽 -->
+<style>
+@font-face { font-family: 'OngleipUnz'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2406-1@1.0/Ownglyph_UNZ-Rg.woff2') format('woff2'); font-display: swap; }
+:root { --bg: #f3efe6; --ink: #2a2a2a; --sub: #6b6458; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1c1b19; --ink: #eee8dc; --sub: #a9a294; } }
+:root[data-theme="dark"] { --bg: #1c1b19; --ink: #eee8dc; --sub: #a9a294; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 28px 16px 60px; background: var(--bg); color: var(--ink); font-family: 'OngleipUnz', 'Apple SD Gothic Neo', sans-serif; }
+h1 { font-weight: 400; font-size: 34px; margin: 0 auto 6px; max-width: 1100px; }
+.lead { color: var(--sub); font-size: 19px; margin: 0 auto 26px; max-width: 1100px; }
+.opt { max-width: 1100px; margin: 0 auto 40px; }
+.opt h2 { font-weight: 400; font-size: 26px; margin: 0 0 4px; }
+.opt p { margin: 0 0 12px; color: var(--sub); font-size: 18px; }
+.screen { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,.18); color: #fff8ec; text-align: center; }
+.screen svg.bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.screen::after { content: ''; position: absolute; inset: 55% 0 0; background: linear-gradient(180deg, rgba(30,26,48,0), rgba(30,26,48,.5)); pointer-events: none; }
+.screen .t, .screen .rail { z-index: 1; }
+.screen .t { position: absolute; left: 0; right: 0; text-shadow: 0 2px 14px rgba(30,20,40,.45); }
+.screen b { top: 30%; font-weight: 400; font-size: clamp(44px, 9vw, 104px); line-height: 1; }
+.screen .s { top: calc(30% + clamp(52px, 10vw, 116px)); font-size: clamp(15px, 2.1vw, 24px); }
+.screen .bar { bottom: 15%; width: min(60%, 420px); height: 3px; margin: 0 auto; background: rgba(255,248,236,.32); border-radius: 2px; overflow: hidden; }
+.screen .bar i { display: block; height: 100%; width: 0; background: #fff8ec; animation: fill 6s cubic-bezier(.2,.7,.3,1) infinite; }
+.screen .tip { bottom: 7%; font-size: clamp(13px, 1.7vw, 19px); opacity: .92; }
+@keyframes fill { 0% { width: 0 } 85%, 100% { width: 100% } }
+/* 함박눈 */
+.snow { position: absolute; inset: 0; pointer-events: none; }
+.snow i { position: absolute; top: -10px; width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: .85; animation: fall var(--d) linear infinite; animation-delay: var(--dl); }
+@keyframes fall { to { transform: translate(var(--x), 110cqh); } }
+.screen { container-type: size; }
+/* B: 기찻길 진행선 */
+.rail { position: absolute; left: 50%; bottom: 13.5%; transform: translateX(-50%); width: min(70%, 520px); height: 26px; }
+.rail .track { position: absolute; left: 0; right: 0; bottom: 4px; height: 3px; background: rgba(255,248,236,.85); border-radius: 2px; }
+.rail .ties { position: absolute; left: 0; right: 0; bottom: 1px; height: 9px; background: repeating-linear-gradient(90deg, rgba(255,248,236,.55) 0 3px, transparent 3px 14px); }
+.rail .train { position: absolute; bottom: 7px; left: 0; width: 64px; height: 20px; animation: ride 6s cubic-bezier(.2,.7,.3,1) infinite; }
+@keyframes ride { 0% { left: 0 } 85%, 100% { left: calc(100% - 64px) } }
+.rail .st { position: absolute; bottom: 9px; font-size: 13px; transform: translateX(-50%); opacity: .9; white-space: nowrap; }
+.rail .st::after { content: ''; display: block; width: 6px; height: 6px; margin: 3px auto 0; border-radius: 50%; background: #fff8ec; }
+.tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.tags span { font-size: 15px; padding: 3px 10px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--sub) 45%, transparent); color: var(--sub); }
+@media (max-width: 600px) { .rail .st { display: none; } }
+</style>
+</head>
+<body>
+<h1>시즌 2 로딩 화면 시안</h1>
+<p class="lead">지금은 시즌 2도 시즌 1의 노을 초원 사진을 써요. 겨울 우리 땅에 맞춘 세 가지예요. 글자 · 진행선 자리는 지금과 같아요.</p>
+
+<!-- A -->
+<section class="opt">
+  <h2>A · 눈 내린 한옥 마을 노을</h2>
+  <p>기와지붕에 눈이 소복, 창문에 불빛. 시즌 1의 노을 느낌을 겨울로 이어 가요.</p>
+  <div class="screen">
+    <svg class="bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="aSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d86b8"/><stop offset=".45" stop-color="#d9a3b0"/><stop offset=".75" stop-color="#f6c49a"/><stop offset="1" stop-color="#fbe3c4"/></linearGradient>
+        <linearGradient id="aSnow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7ece4"/><stop offset="1" stop-color="#d9d3dc"/></linearGradient>
+        <radialGradient id="aSun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff1d6"/><stop offset=".35" stop-color="#ffd9a8" stop-opacity=".8"/><stop offset="1" stop-color="#ffd9a8" stop-opacity="0"/></radialGradient>
+        <radialGradient id="aWin" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb24a" stop-opacity="0"/></radialGradient>
+        <g id="hanok">
+          <!-- 기와지붕: 처마 끝이 올라간 곡선 + 위에 쌓인 눈 -->
+          <path d="M-150 0 Q-75 -14 -60 -62 L60 -62 Q75 -14 150 0 Q160 -6 168 -16 Q120 -4 92 -66 L-92 -66 Q-120 -4 -168 -16 Q-160 -6 -150 0Z" fill="#3c3846"/>
+          <path d="M-164 -14 Q-120 -6 -92 -66 L92 -66 Q120 -6 164 -14 Q118 -26 98 -76 Q0 -92 -98 -76 Q-118 -26 -164 -14Z" fill="#f4eef0"/>
+          <rect x="-112" y="-2" width="224" height="78" fill="#e9d9c3"/>
+          <rect x="-112" y="-2" width="224" height="10" fill="#6a4632"/>
+          <rect x="-106" y="6" width="10" height="70" fill="#6a4632"/><rect x="96" y="6" width="10" height="70" fill="#6a4632"/><rect x="-5" y="6" width="10" height="70" fill="#6a4632"/>
+          <rect x="-82" y="18" width="62" height="44" fill="#ffcf7a"/><rect x="20" y="18" width="62" height="44" fill="#ffcf7a"/>
+          <path d="M-82 40 H-20 M-51 18 V62 M20 40 H82 M51 18 V62" stroke="#a5703f" stroke-width="3"/>
+          <rect x="-130" y="76" width="260" height="14" fill="#cbbfb5"/>
+        </g>
+      </defs>
+      <rect width="1600" height="900" fill="url(#aSky)"/>
+      <circle cx="1080" cy="520" r="260" fill="url(#aSun)"/>
+      <circle cx="1080" cy="540" r="46" fill="#fff3dc" opacity=".9"/>
+      <!-- 먼 산 셋 -->
+      <path d="M0 560 L180 470 L330 520 L520 420 L700 500 L860 440 L1040 520 L1220 450 L1400 510 L1600 440 V900 H0Z" fill="#b8a6c4" opacity=".7"/>
+      <path d="M0 610 L220 540 L420 590 L640 520 L880 600 L1100 540 L1320 600 L1600 540 V900 H0Z" fill="#a497b4"/>
+      <path d="M520 420 L560 440 L590 430 L620 452 L700 500 L640 470 Z M1220 450 L1260 470 L1300 462 L1400 510 L1330 488Z" fill="#f2e9f0" opacity=".8"/>
+      <!-- 소나무 실루엣 -->
+      <g fill="#5c5a70" opacity=".85"><path d="M120 640 l30 -90 l30 90z M160 650 l26 -70 l26 70z M1390 630 l34 -100 l34 100z M1440 640 l26 -70 l26 70z"/></g>
+      <!-- 눈 마당 -->
+      <path d="M0 690 Q400 640 800 668 T1600 650 V900 H0Z" fill="url(#aSnow)"/>
+      <!-- 한옥 넷 -->
+      <use href="#hanok" transform="translate(300 668) scale(.9)"/>
+      <circle cx="300" cy="700" r="90" fill="url(#aWin)" opacity=".55"/>
+      <use href="#hanok" transform="translate(1290 662) scale(1.05)"/>
+      <circle cx="1290" cy="700" r="110" fill="url(#aWin)" opacity=".55"/>
+      <use href="#hanok" transform="translate(620 640) scale(.55)"/>
+      <use href="#hanok" transform="translate(1010 636) scale(.5)"/>
+      <!-- 굴뚝 연기 -->
+      <path d="M380 600 q-14 -30 6 -56 q20 -26 0 -60" stroke="#f6eef0" stroke-width="10" fill="none" stroke-linecap="round" opacity=".55"/>
+      <!-- 앞 눈더미 -->
+      <path d="M0 820 Q300 770 620 810 T1200 800 T1600 790 V900 H0Z" fill="#fbf6f4"/>
+      <!-- 까치 한 마리 -->
+      <g transform="translate(860 798)"><ellipse cx="0" cy="0" rx="16" ry="10" fill="#22232b"/><ellipse cx="2" cy="2" rx="9" ry="5" fill="#f4f2f4"/><circle cx="14" cy="-8" r="7" fill="#22232b"/><path d="M-14 -2 L-46 -12 L-44 -4Z" fill="#2b3550"/><path d="M20 -8 l8 2 l-8 2z" fill="#22232b"/><path d="M-2 9 v8 M4 9 v8" stroke="#22232b" stroke-width="2"/></g>
+    </svg>
+    <div class="snow" data-n="70"></div>
+    <b class="t">Snapzoo</b>
+    <span class="t s">눈 내린 우리 땅으로 들어가는 중</span>
+    <div class="t bar"><i></i></div>
+    <span class="t tip">역에서 겨울기차를 타고 한 바퀴 돌아 보세요</span>
+  </div>
+  <div class="tags"><span>따뜻한 노을</span><span>시즌 1과 이어지는 느낌</span><span>진행선 그대로</span></div>
+</section>
+
+<!-- B -->
+<section class="opt">
+  <h2>B · 눈 들판을 달리는 겨울기차</h2>
+  <p>진행선이 곧 기찻길. 작은 겨울기차가 서울역에서 다음 역까지 달려가면 다 열려요.</p>
+  <div class="screen">
+    <svg class="bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="bSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d5a8c"/><stop offset=".55" stop-color="#8fa9cf"/><stop offset="1" stop-color="#e9d6d6"/></linearGradient>
+        <linearGradient id="bField" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f6"/><stop offset="1" stop-color="#c9d3e3"/></linearGradient>
+      </defs>
+      <rect width="1600" height="900" fill="url(#bSky)"/>
+      <g fill="#fff" opacity=".8"><circle cx="210" cy="120" r="2"/><circle cx="420" cy="80" r="1.6"/><circle cx="1300" cy="110" r="2"/><circle cx="1460" cy="190" r="1.4"/><circle cx="980" cy="70" r="1.6"/></g>
+      <circle cx="1270" cy="210" r="34" fill="#fbf3e2"/><circle cx="1284" cy="200" r="30" fill="#8aa3cb" opacity=".0"/>
+      <!-- 눈 산맥 -->
+      <path d="M0 520 L160 420 L300 470 L480 360 L640 450 L800 390 L980 470 L1140 380 L1320 460 L1480 400 L1600 440 V900 H0Z" fill="#7d8fb4"/>
+      <path d="M480 360 L520 380 L548 372 L580 396 L640 450 L590 420Z M1140 380 L1180 402 L1212 394 L1250 420 L1320 460 L1250 436Z M160 420 L200 440 L230 436 L300 470 L240 452Z" fill="#eef2f8"/>
+      <path d="M0 580 L240 520 L460 570 L700 510 L960 580 L1200 520 L1600 570 V900 H0Z" fill="#9aabca"/>
+      <!-- 침엽수 줄 -->
+      <g fill="#3f5470"><path d="M60 620 l22 -70 l22 70z M98 626 l18 -56 l18 56z M1420 610 l24 -76 l24 76z M1466 618 l20 -60 l20 60z M1510 622 l18 -52 l18 52z"/></g>
+      <g fill="#f3f6fb"><path d="M70 588 l12 -38 l12 38z M1432 574 l12 -40 l12 40z"/></g>
+      <!-- 눈 들판 -->
+      <path d="M0 620 Q500 590 900 612 T1600 600 V900 H0Z" fill="url(#bField)"/>
+      <!-- 기찻길 (둑) -->
+      <path d="M0 700 Q800 660 1600 690" stroke="#b9c3d6" stroke-width="26" fill="none"/>
+      <path d="M0 694 Q800 654 1600 684" stroke="#5a5f70" stroke-width="3" fill="none"/>
+      <path d="M0 704 Q800 664 1600 694" stroke="#5a5f70" stroke-width="3" fill="none"/>
+      <!-- 겨울기차: 빨간 차 셋, 지붕에 눈, 창문 불빛 -->
+      <g transform="translate(330 610) rotate(-1.8)">
+        <g id="car"><rect x="0" y="0" width="230" height="76" rx="10" fill="#b8323a"/><rect x="0" y="52" width="230" height="10" fill="#f3e6d0"/><rect x="-4" y="-12" width="238" height="16" rx="7" fill="#f6f8fb"/>
+          <g fill="#ffd98a"><rect x="18" y="14" width="34" height="26" rx="4"/><rect x="66" y="14" width="34" height="26" rx="4"/><rect x="114" y="14" width="34" height="26" rx="4"/><rect x="162" y="14" width="34" height="26" rx="4"/></g>
+          <g fill="#2c2c34"><circle cx="40" cy="80" r="11"/><circle cx="190" cy="80" r="11"/></g></g>
+        <use href="#car" x="246"/>
+        <g transform="translate(492 0)"><rect x="0" y="0" width="200" height="76" rx="10" fill="#b8323a"/><path d="M200 8 Q248 14 256 76 H200Z" fill="#a02a32"/><rect x="0" y="52" width="256" height="10" fill="#f3e6d0"/><rect x="-4" y="-12" width="214" height="16" rx="7" fill="#f6f8fb"/>
+          <rect x="214" y="20" width="30" height="24" rx="4" fill="#ffe7b0"/><g fill="#ffd98a"><rect x="18" y="14" width="34" height="26" rx="4"/><rect x="66" y="14" width="34" height="26" rx="4"/><rect x="114" y="14" width="34" height="26" rx="4"/></g>
+          <g fill="#2c2c34"><circle cx="40" cy="80" r="11"/><circle cx="196" cy="80" r="11"/></g>
+          <circle cx="256" cy="62" r="8" fill="#fff4cc"/></g>
+      </g>
+      <!-- 뒤로 날리는 눈보라 -->
+      <path d="M300 640 q-80 -10 -170 6 M310 664 q-90 0 -200 18" stroke="#fff" stroke-width="5" opacity=".45" fill="none" stroke-linecap="round"/>
+      <!-- 두루미 셋 날아감 -->
+      <g fill="none" stroke="#2a3346" stroke-width="5" stroke-linecap="round"><path d="M520 260 q22 -18 40 0 q18 -18 40 0"/><path d="M620 300 q18 -14 32 0 q14 -14 32 0"/><path d="M450 310 q16 -12 28 0 q12 -12 28 0"/></g>
+      <path d="M0 800 Q600 770 1100 800 T1600 790 V900 H0Z" fill="#f7f9fc"/>
+    </svg>
+    <div class="snow" data-n="45"></div>
+    <b class="t">Snapzoo</b>
+    <span class="t s">겨울기차가 출발해요</span>
+    <div class="rail"><div class="ties"></div><div class="track"></div>
+      <svg class="train" viewBox="0 0 64 20" aria-hidden="true"><rect x="0" y="2" width="28" height="14" rx="3" fill="#d8434c"/><rect x="31" y="2" width="33" height="14" rx="3" fill="#d8434c"/><rect x="0" y="0" width="28" height="4" rx="2" fill="#fff"/><rect x="31" y="0" width="28" height="4" rx="2" fill="#fff"/><g fill="#ffe3a0"><rect x="4" y="6" width="6" height="5"/><rect x="14" y="6" width="6" height="5"/><rect x="35" y="6" width="6" height="5"/><rect x="45" y="6" width="6" height="5"/></g><circle cx="7" cy="18" r="2" fill="#333"/><circle cx="22" cy="18" r="2" fill="#333"/><circle cx="38" cy="18" r="2" fill="#333"/><circle cx="57" cy="18" r="2" fill="#333"/></svg>
+      <span class="st" style="left:0">서울역</span><span class="st" style="left:100%">철원역</span>
+    </div>
+    <span class="t tip">역에서 겨울기차를 타고 한 바퀴 돌아 보세요</span>
+  </div>
+  <div class="tags"><span>푸른 겨울 저녁</span><span>진행선 = 기찻길</span><span>시즌 2 이동 방식이 바로 보여요</span></div>
+</section>
+
+<!-- C -->
+<section class="opt">
+  <h2>C · 철원 두루미 들판의 새벽</h2>
+  <p>눈 덮인 논에 두루미 한 쌍. 이번 시즌의 주인공인 겨울 철새를 앞에 세워요.</p>
+  <div class="screen">
+    <svg class="bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="cSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9bcd8"/><stop offset=".55" stop-color="#e8d2d6"/><stop offset=".8" stop-color="#fbe0c8"/><stop offset="1" stop-color="#fff0df"/></linearGradient>
+        <radialGradient id="cSun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6e4"/><stop offset=".4" stop-color="#ffe2c0" stop-opacity=".7"/><stop offset="1" stop-color="#ffe2c0" stop-opacity="0"/></radialGradient>
+        <g id="crane">
+          <!-- 두루미: 흰 몸 · 검은 목 · 붉은 정수리 · 검은 꼬리깃 -->
+          <path d="M-20 30 L-26 132 M8 30 L14 132" stroke="#2a2a30" stroke-width="5" stroke-linecap="round"/>
+          <path d="M-70 18 Q-40 -26 30 -14 Q70 -8 74 14 Q40 46 -30 40 Q-62 38 -70 18Z" fill="#fbfbfd"/>
+          <path d="M-70 18 Q-96 30 -110 52 Q-82 50 -54 34Z" fill="#26262c"/>
+          <path d="M-50 12 Q-30 -4 6 2" stroke="#e3e5ec" stroke-width="4" fill="none"/>
+          <path d="M56 6 Q78 -40 74 -96" stroke="#26262c" stroke-width="14" fill="none" stroke-linecap="round"/>
+          <ellipse cx="78" cy="-104" rx="16" ry="12" fill="#26262c"/>
+          <circle cx="78" cy="-112" r="6" fill="#d8323c"/>
+          <path d="M70 -100 Q76 -92 86 -96" stroke="#fbfbfd" stroke-width="5" fill="none"/>
+          <path d="M92 -104 L128 -96 L92 -98Z" fill="#7c7a60"/>
+        </g>
+      </defs>
+      <rect width="1600" height="900" fill="url(#cSky)"/>
+      <circle cx="420" cy="560" r="280" fill="url(#cSun)"/>
+      <circle cx="420" cy="590" r="54" fill="#fff4e2"/>
+      <path d="M0 600 L200 520 L380 570 L560 480 L760 560 L960 500 L1180 570 L1380 500 L1600 560 V900 H0Z" fill="#b9bfd6" opacity=".75"/>
+      <path d="M0 640 L260 590 L520 630 L800 580 L1080 630 L1340 590 L1600 620 V900 H0Z" fill="#cdd0e0"/>
+      <!-- 눈 덮인 논: 그루터기 줄 -->
+      <path d="M0 660 Q800 640 1600 656 V900 H0Z" fill="#f6f3f2"/>
+      <g stroke="#c8b89a" stroke-width="3" opacity=".7">
+        <path d="M60 700 h1480 M20 740 h1560 M0 790 h1600 M0 850 h1600" stroke-dasharray="3 14"/>
+      </g>
+      <path d="M0 718 Q800 706 1600 714" stroke="#dcd6d8" stroke-width="2" fill="none"/>
+      <!-- 멀리 두루미 무리 -->
+      <g fill="#3a3a44" opacity=".6"><path d="M1180 690 v-22 q4 -8 8 0 v22z M1230 694 v-18 q4 -8 8 0 v18z M1080 696 v-20 q4 -8 8 0 v20z"/></g>
+      <!-- 두루미 한 쌍 (오른쪽 아래, 글자를 가리지 않게) -->
+      <use href="#crane" transform="translate(1150 690) scale(1.1)"/>
+      <use href="#crane" transform="translate(1380 712) scale(-1 1) scale(1.02)"/>
+      <!-- 발자국 -->
+      <g fill="#d7d1d4"><path d="M1000 830 l6 -12 l6 12z M960 852 l6 -12 l6 12z M920 840 l6 -12 l6 12z"/></g>
+    </svg>
+    <div class="snow" data-n="30"></div>
+    <b class="t">Snapzoo</b>
+    <span class="t s">두루미가 겨울을 나는 땅으로</span>
+    <div class="t bar"><i></i></div>
+    <span class="t tip">손을 흔들면 가까운 동물이 다가와요</span>
+  </div>
+  <div class="tags"><span>맑은 새벽빛</span><span>겨울 철새가 주인공</span><span>공유 미리보기(og)로도 좋아요</span></div>
+</section>
+
+<script>
+for (const s of document.querySelectorAll('.snow')) {
+  const n = +s.dataset.n;
+  for (let i = 0; i < n; i++) { const e = document.createElement('i'); const z = Math.random();
+    e.style.cssText = `left:${Math.random() * 100}%;--s:${2 + z * 5}px;--d:${6 + (1 - z) * 8}s;--dl:${-Math.random() * 14}s;--x:${(Math.random() - .3) * 80}px;opacity:${.45 + z * .5}`; s.append(e); }
+}
+</script>
+</body>
+</html>

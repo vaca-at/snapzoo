@@ -163,6 +163,32 @@ body.photo #hint, body.photo .tag { display: none !important; }
 #ride b { display: block; font-weight: 400; font-size: 24px; text-shadow: 0 1px 6px rgba(40,20,5,.6); margin-bottom: 8px; }
 #ride .bar { width: 100%; } #ride small { display: block; margin-top: 5px; font-size: 16px; text-shadow: 0 1px 4px rgba(40,20,5,.6); }
 @media (max-width: 560px) { #fbar { gap: 8px; } #fbar button { padding: 6px 11px; font-size: 18px; white-space: nowrap; } #fbar #fShot { width: 66px; height: 66px; flex: none; } #hint { white-space: normal; width: 88vw; text-align: center; } #settings { top: calc(max(12px, env(safe-area-inset-top)) + 154px); } #ride { width: calc(100vw - 130px); left: calc(50% - 50px); } #fhint { font-size: 17px; } }
+/* ❄ 시즌 2 로딩 (2026-11-30 문쌤: 시안 C '철원 두루미 새벽' + 철새가 움직이게). 그림은 SVG 로 그려 사진 파일이 없어요 */
+body.s2 #loading, body.s2 #travel { background: #e8d2d6; }
+.wl { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#loading > .wl, #travel > .wl { position: absolute; top: 0; bottom: 0; text-shadow: none; }
+.wl svg { position: absolute; display: block; }
+.wl .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30,26,48,0) 50%, rgba(30,26,48,.5)); }
+.wl .sky { inset: 0; width: 100%; height: 100%; }
+.wl .pair { right: max(2vw, 8px); bottom: 3vh; height: min(46vh, 52vw); width: auto; aspect-ratio: 1.15; }
+.wl .flock { left: 0; top: 9vh; width: 100%; height: 22vh; overflow: visible; }
+.wl .bird { animation: wlFly 22s linear infinite; }
+.wl .bird.b2 { animation-delay: -6s; } .wl .bird.b3 { animation-delay: -12.5s; } .wl .bird.b4 { animation-delay: -17s; }
+@keyframes wlFly { from { transform: translate(1750px, 0); } to { transform: translate(-260px, -40px); } }
+.wl .wing { transform-box: fill-box; transform-origin: 50% 100%; animation: wlFlap 1.1s ease-in-out infinite; }
+.wl .wing.dn { transform-origin: 50% 0%; }
+.wl .b2 .wing { animation-delay: -.3s; } .wl .b3 .wing { animation-delay: -.6s; } .wl .b4 .wing { animation-delay: -.85s; }
+@keyframes wlFlap { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(-.55); } }
+.wl .neckA { transform-box: view-box; transform-origin: 56px 6px; animation: wlPeck 4.2s ease-in-out infinite; }
+@keyframes wlPeck { 0%, 30%, 100% { transform: rotate(0deg); } 42%, 52% { transform: rotate(-62deg); } 47% { transform: rotate(-58deg); } 64% { transform: rotate(0deg); } }
+.wl .neckB { transform-box: view-box; transform-origin: 56px 6px; animation: wlLook 5.5s ease-in-out infinite; }
+@keyframes wlLook { 0%, 100% { transform: rotate(0deg); } 40% { transform: rotate(7deg); } 70% { transform: rotate(-5deg); } }
+.wl .cB { animation: wlStep 9s ease-in-out infinite alternate; }
+@keyframes wlStep { from { transform: translateX(0); } to { transform: translateX(-26px); } }
+.wl .snow i { position: absolute; top: -10px; width: var(--s); height: var(--s); border-radius: 50%; background: #fff; animation: wlFall var(--d) linear infinite; animation-delay: var(--dl); }
+@keyframes wlFall { to { transform: translate(var(--x), 110vh); } }
+@media (prefers-reduced-motion: reduce) { .wl *, .wl .snow i { animation: none !important; } .wl .flock { display: none; } }
+@media (orientation: portrait) { .wl .pair { right: -4vw; height: 34vh; } }
 /* 로딩 (시안 A '노을 지평선'): 미리 찍어 둔 노을 초원 위에 Snapzoo · 가는 진행선 · 한 줄 도움말 */
 #loading { position: fixed; inset: 0; z-index: 9; color: #fff6e6; background: #e8a070 url(brand/loading-landscape.jpg) center / cover no-repeat; transition: opacity .8s .25s; text-align: center; }
 @media (orientation: portrait) { #loading { background-image: url(brand/loading-portrait.jpg); } }
@@ -523,6 +549,21 @@ document.body.classList.add('s' + window.SZ_SEASON);
   $('#seasonT').textContent = s2 ? '시즌 2 · 겨울 땅' : '시즌 1 · 노을 섬';
   pk.querySelector(`[data-s="${window.SZ_SEASON}"]`).classList.add('on');
   if (s2) { const l = $('#loading'); l.setAttribute('aria-label', '눈 내린 우리 땅으로 들어가는 중'); l.querySelector('span').textContent = '눈 내린 우리 땅으로 들어가는 중'; l.querySelector('p').textContent = '역에서 겨울기차를 타고 한 바퀴 돌아 보세요'; $('#zoneName').textContent = '서울 · 한강'; $('#zoneSub').textContent = '기와지붕에 눈이 소복, 마당엔 까치와 원앙이 놀아요'; }
+  if (s2) {   // ❄ 겨울 로딩 그림 (시안 C): 새벽 하늘 · 눈 논 · 두루미 한 쌍(모이 쪼기 · 두리번) · 날아가는 철새 넷 · 함박눈
+    const crane = (cls, neck) => `<g class="${cls}"><path d="M-20 30 L-26 132 M8 30 L14 132" stroke="#2a2a30" stroke-width="5" stroke-linecap="round"/><path d="M-70 18 Q-40 -26 30 -14 Q70 -8 74 14 Q40 46 -30 40 Q-62 38 -70 18Z" fill="#fbfbfd"/><path d="M-70 18 Q-96 30 -110 52 Q-82 50 -54 34Z" fill="#26262c"/><path d="M-50 12 Q-30 -4 6 2" stroke="#e3e5ec" stroke-width="4" fill="none"/><g class="${neck}"><path d="M56 6 Q78 -40 74 -96" stroke="#26262c" stroke-width="14" fill="none" stroke-linecap="round"/><ellipse cx="78" cy="-104" rx="16" ry="12" fill="#26262c"/><circle cx="78" cy="-112" r="6" fill="#d8323c"/><path d="M70 -100 Q76 -92 86 -96" stroke="#fbfbfd" stroke-width="5" fill="none"/><path d="M92 -104 L128 -96 L92 -98Z" fill="#7c7a60"/></g></g>`;
+    const bird = (c, x, y, k) => `<g class="bird ${c}"><g transform="translate(${x} ${y}) scale(${-k} ${k})"><path d="M-44 0 Q-10 -6 30 0 L52 -2" stroke="#2c3040" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-44 0 L-70 4" stroke="#2c3040" stroke-width="3"/><circle cx="54" cy="-3" r="3" fill="#d8323c"/><path class="wing" d="M-14 -2 Q2 -40 26 -46 Q14 -18 14 -2Z" fill="#f4f4f8" stroke="#2c3040" stroke-width="2.5"/></g></g>`;
+    const art = `<div class="wl" aria-hidden="true"><svg class="sky" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="wlS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9bcd8"/><stop offset=".55" stop-color="#e8d2d6"/><stop offset=".8" stop-color="#fbe0c8"/><stop offset="1" stop-color="#fff0df"/></linearGradient><radialGradient id="wlU" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6e4"/><stop offset=".4" stop-color="#ffe2c0" stop-opacity=".7"/><stop offset="1" stop-color="#ffe2c0" stop-opacity="0"/></radialGradient></defs>
+      <rect width="1600" height="900" fill="url(#wlS)"/><circle cx="560" cy="560" r="280" fill="url(#wlU)"/><circle cx="560" cy="590" r="54" fill="#fff4e2"/>
+      <path d="M0 600 L200 520 L380 570 L560 480 L760 560 L960 500 L1180 570 L1380 500 L1600 560 V900 H0Z" fill="#b9bfd6" opacity=".75"/><path d="M0 640 L260 590 L520 630 L800 580 L1080 630 L1340 590 L1600 620 V900 H0Z" fill="#cdd0e0"/>
+      <path d="M0 660 Q800 640 1600 656 V900 H0Z" fill="#f6f3f2"/><g stroke="#c8b89a" stroke-width="3" opacity=".7" stroke-dasharray="3 14"><path d="M60 700 h1480 M20 740 h1560 M0 790 h1600 M0 850 h1600"/></g>
+      <g fill="#3a3a44" opacity=".55"><path d="M1180 690 v-22 q4 -8 8 0 v22z M1230 694 v-18 q4 -8 8 0 v18z M1080 696 v-20 q4 -8 8 0 v20z M300 700 v-18 q4 -8 8 0 v18z"/></g></svg>
+      <svg class="flock" viewBox="0 0 1600 200" preserveAspectRatio="xMidYMid slice">${bird('b1', 0, 60, 1)}${bird('b2', 0, 110, .8)}${bird('b3', 0, 40, .7)}${bird('b4', 0, 140, .9)}</svg>
+      <svg class="pair" viewBox="-140 -150 500 300">${crane('cA', 'neckA')}<g transform="translate(250 22) scale(-.94 .94)">${crane('cB', 'neckB')}</g></svg><div class="snow"></div><i class="shade"></i></div>`;
+    const paint = (el) => { if (!el || el.querySelector('.wl')) return; el.insertAdjacentHTML('afterbegin', art); const sn = el.querySelector('.snow');
+      for (let i = 0; i < 40; i++) { const e = document.createElement('i'), z = Math.random(); e.style.cssText = `left:${Math.random() * 100}%;--s:${2 + z * 5}px;--d:${7 + (1 - z) * 8}s;--dl:${-Math.random() * 15}s;--x:${(Math.random() - 0.3) * 80}px;opacity:${0.45 + z * 0.5}`; sn.append(e); } };
+    paint($('#loading')); addEventListener('DOMContentLoaded', () => paint($('#travel')));   // #travel 은 이 글 뒤에 있어요
+    const l = $('#loading'); l.querySelector('span').textContent = '두루미가 겨울을 나는 땅으로 들어가는 중'; l.setAttribute('aria-label', '두루미가 겨울을 나는 땅으로 들어가는 중');
+  }
   const close = () => { pk.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
   btn.addEventListener('click', (e) => { e.stopPropagation(); pk.hidden = !pk.hidden; btn.setAttribute('aria-expanded', String(!pk.hidden)); });
   addEventListener('pointerdown', (e) => { if (!e.target.closest('#seasonPick, #seasonBtn')) close(); });
